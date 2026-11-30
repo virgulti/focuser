@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Focuser</string>
+    <string-array name="default_break_suggestions">
+        <item>Bevi un bicchiere d\'acqua</item>
+        <item>Alzati e fai stretching</item>
+        <item>Guarda lontano per 20 secondi</item>
+        <item>Fai 10 respiri profondi</item>
+        <item>Cammina un paio di minuti</item>
+    </string-array>
 </resources>

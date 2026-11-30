@@ -1,0 +1,66 @@
+package app.focuser.data.db
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "tasks", indices = [Index(value = ["name"], unique = true)])
+data class TaskEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(collate = ColumnInfo.NOCASE) val name: String,
+    val archived: Boolean = false,
+    val createdAt: Long,
+)
+
+@Entity(
+    tableName = "focus_blocks",
+    foreignKeys = [ForeignKey(
+        entity = TaskEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["taskId"],
+        onDelete = ForeignKey.SET_NULL,
+    )],
+    indices = [Index("taskId"), Index("startedAt")],
+)
+data class FocusBlockEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startedAt: Long,
+    val endedAt: Long,
+    val taskId: Long?,
+    val xp: Int,
+)
+
+@Entity(tableName = "break_suggestions")
+data class BreakSuggestionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val text: String,
+    val enabled: Boolean = true,
+    val createdAt: Long,
+)
+
+data class TaskStat(
+    val taskId: Long,
+    val name: String,
+    val blocks: Int,
+    val totalMillis: Long,
+    val xp: Int,
+)
+
+data class TaskWithXp(
+    val id: Long,
+    val name: String,
+    val archived: Boolean,
+    val createdAt: Long,
+    val xp: Int,
+)
+
+data class FocusBlockWithTask(
+    val id: Long,
+    val startedAt: Long,
+    val endedAt: Long,
+    val taskId: Long?,
+    val taskName: String?,
+    val xp: Int,
+)
