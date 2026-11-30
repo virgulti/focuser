@@ -35,6 +35,7 @@ import app.focuser.system.shouldShowOnboarding
 import app.focuser.ui.dashboard.DashboardScreen
 import app.focuser.ui.onboarding.OnboardingScreen
 import app.focuser.ui.rememberAppContainer
+import app.focuser.ui.suggestions.SuggestionsScreen
 import app.focuser.ui.tasks.TasksScreen
 import kotlinx.coroutines.flow.first
 
@@ -113,8 +114,9 @@ private fun AppScaffold(startRoute: String) {
                 HistoryScreen(onlyUnassigned = entry.arguments?.getBoolean(Routes.ARG_ONLY_UNASSIGNED) ?: false)
             }
             composable(Routes.TASKS) { TasksScreen() }
+            composable(Routes.SUGGESTIONS) { SuggestionsScreen() }
             listOf(
-                Routes.SUGGESTIONS, Routes.SETTINGS,
+                Routes.SETTINGS,
             ).forEach { r ->
                 composable(r) { PlaceholderScreen(stringResource(titleForRoute(r))) }
             }

@@ -41,7 +41,7 @@ import app.focuser.system.notifications.PhaseEndNotification
 import app.focuser.system.notifications.phaseColor
 import app.focuser.system.notifications.phaseEndTitleRes
 
-private data class AlertUi(val newPhase: Phase, val phaseEndsAt: Long, val blockId: Long?)
+private data class AlertUi(val newPhase: Phase, val phaseEndsAt: Long, val blockId: Long?, val suggestion: String? = null)
 
 /** Full-screen end-of-phase screen (doc-2 section 8): shown over the lock screen, OK stops the alert. */
 class AlertActivity : ComponentActivity() {
@@ -79,6 +79,7 @@ class AlertActivity : ComponentActivity() {
             ?.let { runCatching { Phase.valueOf(it) }.getOrNull() } ?: Phase.IDLE,
         phaseEndsAt = intent.getLongExtra(PhaseEndNotification.EXTRA_PHASE_ENDS_AT, 0L),
         blockId = intent.getLongExtra(PhaseEndNotification.EXTRA_BLOCK_ID, -1L).takeIf { it >= 0 },
+        suggestion = intent.getStringExtra(PhaseEndNotification.EXTRA_SUGGESTION),
     )
 
     override fun onDestroy() {
@@ -107,6 +108,13 @@ private fun AlertScreen(ui: AlertUi, onOk: () -> Unit, onAssign: (Long?) -> Unit
             Text(
                 text = stringResource(R.string.phase_end_until, formatHhMm(ui.phaseEndsAt)),
                 color = Color.White, fontSize = 24.sp, textAlign = TextAlign.Center,
+            )
+        }
+        if (ui.suggestion != null) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.notif_break_idea, ui.suggestion),
+                color = Color.White, fontSize = 22.sp, textAlign = TextAlign.Center,
             )
         }
         if (ui.blockId != null) {

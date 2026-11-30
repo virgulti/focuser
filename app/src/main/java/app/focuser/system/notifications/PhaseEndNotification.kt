@@ -52,17 +52,22 @@ class PhaseEndNotification(
     private val settings: SettingsRepository,
     private val topTasks: suspend (Int) -> List<TaskEntity>,
     private val stateProvider: () -> CycleState,
+    /** First suggestion for the break that starts at the given phaseStartedAt (null if none). */
+    private val firstSuggestion: suspend (Long) -> String? = { null },
 ) {
     private val nm = context.getSystemService(NotificationManager::class.java)
 
     fun show(feedback: Feedback, blockId: Long?) {
         val phaseEndsAt = if (feedback.newPhase == Phase.IDLE) 0L else stateProvider().phaseEndsAt
+        val phaseStartedAt = stateProvider().phaseStartedAt
         scope.launch {
             try {
                 val current = settings.current()
                 val askBlock = blockId.takeIf { current.askTaskOnFocusEnd }
                 val quick = if (askBlock != null) quickAssignTasks(topTasks(QUICK_ASSIGN_MAX)) else emptyList()
-                post(feedback, askBlock, phaseEndsAt, current.wakeScreen, quick)
+                val isBreak = feedback.newPhase == Phase.BREAK || feedback.newPhase == Phase.LONG_BREAK
+                val idea = if (isBreak) firstSuggestion(phaseStartedAt) else null
+                post(feedback, askBlock, phaseEndsAt, current.wakeScreen, quick, idea)
             } catch (e: Exception) {
                 Log.e(LOG_TAG, "phase-end notification failed", e)
             }
@@ -71,14 +76,14 @@ class PhaseEndNotification(
 
     fun clear() = nm.cancel(PHASE_END_NOTIFICATION_ID)
 
-    private fun post(feedback: Feedback, blockId: Long?, phaseEndsAt: Long, wakeScreen: Boolean, quick: List<TaskEntity>) {
+    private fun post(feedback: Feedback, blockId: Long?, phaseEndsAt: Long, wakeScreen: Boolean, quick: List<TaskEntity>, idea: String?) {
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             Log.d(LOG_TAG, "POST_NOTIFICATIONS missing, phase-end notification skipped")
             return
         }
         NotificationChannels.create(context)
         val pi = PendingIntent.getActivity(
-            context, 5, alertIntent(context, feedback, blockId, phaseEndsAt),
+            context, 5, alertIntent(context, feedback, blockId, phaseEndsAt, idea),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val stop = PendingIntent.getBroadcast(
@@ -94,7 +99,16 @@ class PhaseEndNotification(
             .setAutoCancel(true)
             .setContentIntent(pi)
             .addAction(Notification.Action.Builder(null, context.getString(R.string.notif_action_stop), stop).build())
-        if (phaseEndsAt > 0) builder.setContentText(context.getString(R.string.phase_end_until, formatHhMm(phaseEndsAt)))
+        if (phaseEndsAt > 0) {
+            val until = context.getString(R.string.phase_end_until, formatHhMm(phaseEndsAt))
+            if (idea != null) {
+                val ideaText = context.getString(R.string.notif_break_idea, idea)
+                builder.setContentText("$until \u00b7 $ideaText")
+                    .setStyle(Notification.BigTextStyle().bigText("$until\n$ideaText"))
+            } else {
+                builder.setContentText(until)
+            }
+        }
         if (blockId != null) {
             quick.forEach { task ->
                 val assign = PendingIntent.getBroadcast(
@@ -121,14 +135,16 @@ class PhaseEndNotification(
         const val EXTRA_ENDED_PHASE = "endedPhase"
         const val EXTRA_PHASE_ENDS_AT = "phaseEndsAt"
         const val EXTRA_BLOCK_ID = "blockId"
+        const val EXTRA_SUGGESTION = "suggestion"
 
-        fun alertIntent(context: Context, feedback: Feedback, blockId: Long?, phaseEndsAt: Long): Intent =
+        fun alertIntent(context: Context, feedback: Feedback, blockId: Long?, phaseEndsAt: Long, suggestion: String? = null): Intent =
             Intent(context, AlertActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(EXTRA_NEW_PHASE, feedback.newPhase.name)
                 .putExtra(EXTRA_ENDED_PHASE, feedback.endedPhase.name)
                 .putExtra(EXTRA_PHASE_ENDS_AT, phaseEndsAt)
                 .putExtra(EXTRA_BLOCK_ID, blockId ?: -1L)
+                .putExtra(EXTRA_SUGGESTION, suggestion)
     }
 }
 

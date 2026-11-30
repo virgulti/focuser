@@ -115,4 +115,13 @@
     <string name="history_delete_title">Eliminare il blocco?</string>
     <string name="history_delete_text">Il blocco focus e i suoi XP verranno rimossi definitivamente.</string>
     <string name="action_delete">Elimina</string>
+    <string name="suggestions_empty">Nessun suggerimento. Tocca + per aggiungerne uno.</string>
+    <string name="suggestions_add">Nuovo suggerimento</string>
+    <string name="suggestions_edit_title">Modifica suggerimento</string>
+    <string name="suggestions_field">Suggerimento</string>
+    <string name="suggestions_delete_title">Eliminare il suggerimento?</string>
+    <string name="suggestion_error_empty">Il testo non può essere vuoto</string>
+    <string name="suggestion_error_too_long">Il testo è troppo lungo (max %1$d caratteri)</string>
+    <string name="dashboard_break_ideas_empty">Aggiungi idee nella sezione Suggerimenti</string>
+    <string name="notif_break_idea">Idea: %1$s</string>
 </resources>

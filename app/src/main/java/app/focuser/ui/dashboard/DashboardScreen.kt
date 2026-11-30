@@ -54,6 +54,7 @@ import app.focuser.core.formatHhMm
 import app.focuser.core.formatMmSs
 import app.focuser.data.cycle.CycleState
 import app.focuser.data.cycle.Phase
+import app.focuser.domain.pickSuggestions
 import app.focuser.ui.containerViewModel
 import app.focuser.ui.rememberAppContainer
 import app.focuser.ui.theme.PhaseColors
@@ -83,7 +84,7 @@ private enum class Confirm { RESET, STOP }
 fun DashboardScreen(onOpenHistory: () -> Unit) {
     val container = rememberAppContainer()
     val vm = containerViewModel {
-        DashboardViewModel(it.cycleController, it.settingsRepository, it.focusBlockRepository, it.clock)
+        DashboardViewModel(it.cycleController, it.settingsRepository, it.focusBlockRepository, it.clock, it.suggestionRepository)
     }
     val ui by vm.state.collectAsState()
     val clock = container.clock
@@ -126,8 +127,12 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
             )
         }
         if (ui.cycle.phase == Phase.BREAK || ui.cycle.phase == Phase.LONG_BREAK) {
-            // Break ideas card: implemented by TASK-20.
-            item { BreakIdeasPlaceholder() }
+            item {
+                val picks = remember(ui.enabledSuggestions, ui.cycle.phaseStartedAt) {
+                    pickSuggestions(ui.enabledSuggestions, ui.cycle.phaseStartedAt)
+                }
+                BreakIdeasCard(picks.map { it.text })
+            }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -295,12 +300,15 @@ private fun CommandRow(
 }
 
 @Composable
-private fun BreakIdeasPlaceholder() {
+private fun BreakIdeasCard(ideas: List<String>) {
     Card(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.dashboard_break_ideas),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(16.dp),
-        )
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.dashboard_break_ideas), style = MaterialTheme.typography.titleMedium)
+            if (ideas.isEmpty()) {
+                Text(stringResource(R.string.dashboard_break_ideas_empty), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                ideas.forEach { Text("\u2022 $it", style = MaterialTheme.typography.bodyLarge) }
+            }
+        }
     }
 }

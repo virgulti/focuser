@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.focuser.core.Clock
 import app.focuser.data.cycle.CycleState
+import app.focuser.data.db.BreakSuggestionEntity
 import app.focuser.data.db.TaskStat
+import app.focuser.data.repo.SuggestionRepository
 import app.focuser.data.repo.FocusBlockRepository
 import app.focuser.data.settings.AppSettings
 import app.focuser.data.settings.SettingsRepository
@@ -25,6 +27,7 @@ data class DashboardUiState(
     val filter: StatsFilter = StatsFilter.TODAY,
     val stats: List<TaskStat> = emptyList(),
     val unassigned: Int = 0,
+    val enabledSuggestions: List<BreakSuggestionEntity> = emptyList(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -33,6 +36,7 @@ class DashboardViewModel(
     private val settingsRepository: SettingsRepository,
     blocks: FocusBlockRepository,
     private val clock: Clock,
+    suggestions: SuggestionRepository,
     private val zone: () -> ZoneId = { ZoneId.systemDefault() },
 ) : ViewModel() {
     private val filter = MutableStateFlow(StatsFilter.TODAY)
@@ -43,9 +47,9 @@ class DashboardViewModel(
     }
 
     val state: StateFlow<DashboardUiState> = combine(
-        controller.state, settingsRepository.settings, filter, period,
-    ) { cycle, settings, f, (stats, unassigned) ->
-        DashboardUiState(cycle, settings, f, stats, unassigned)
+        controller.state, settingsRepository.settings, filter, period, suggestions.observeEnabled(),
+    ) { cycle, settings, f, (stats, unassigned), ideas ->
+        DashboardUiState(cycle, settings, f, stats, unassigned, ideas)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 
     init {

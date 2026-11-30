@@ -115,4 +115,13 @@
     <string name="history_delete_title">Delete block?</string>
     <string name="history_delete_text">The focus block and its XP will be removed permanently.</string>
     <string name="action_delete">Delete</string>
+    <string name="suggestions_empty">No suggestions yet. Tap + to add one.</string>
+    <string name="suggestions_add">New suggestion</string>
+    <string name="suggestions_edit_title">Edit suggestion</string>
+    <string name="suggestions_field">Suggestion</string>
+    <string name="suggestions_delete_title">Delete suggestion?</string>
+    <string name="suggestion_error_empty">The text cannot be empty</string>
+    <string name="suggestion_error_too_long">The text is too long (max %1$d characters)</string>
+    <string name="dashboard_break_ideas_empty">Add ideas in the Suggestions section</string>
+    <string name="notif_break_idea">Idea: %1$s</string>
 </resources>

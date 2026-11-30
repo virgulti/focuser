@@ -17,7 +17,9 @@ import app.focuser.system.alert.ServiceAlertLauncher
 import app.focuser.system.notifications.OngoingNotification
 import app.focuser.system.notifications.PhaseEndNotification
 import app.focuser.system.LoggingWidgetUpdater
+import app.focuser.domain.pickSuggestions
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
@@ -44,7 +46,11 @@ class AppContainer(val context: Context) {
     val cycleNotifier by lazy {
         OngoingNotification(
             context,
-            PhaseEndNotification(context, appScope, settingsRepository, taskRepository::topTasks) { cycleController.state.value },
+            PhaseEndNotification(
+                context, appScope, settingsRepository, taskRepository::topTasks,
+                stateProvider = { cycleController.state.value },
+                firstSuggestion = { seed -> pickSuggestions(suggestionRepository.observeEnabled().first(), seed).firstOrNull()?.text },
+            ),
         )
     }
     val permissionChecker by lazy { PermissionChecker(context) }
