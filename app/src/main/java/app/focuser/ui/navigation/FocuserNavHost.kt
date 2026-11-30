@@ -116,7 +116,11 @@ private fun AppScaffold(startRoute: String) {
             }
             composable(Routes.TASKS) { TasksScreen() }
             composable(Routes.SUGGESTIONS) { SuggestionsScreen() }
-            composable(Routes.SETTINGS) { SettingsScreen() }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(onOpenOnboarding = {
+                    navController.navigate(Routes.ONBOARDING) { launchSingleTop = true }
+                })
+            }
         }
     }
 }
