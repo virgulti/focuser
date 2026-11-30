@@ -21,19 +21,24 @@ abstract class FocuserDatabase : RoomDatabase() {
         fun create(context: Context): FocuserDatabase {
             val app = context.applicationContext
             return Room.databaseBuilder(app, FocuserDatabase::class.java, "focuser.db")
-                .addCallback(object : Callback() {
-                    override fun onCreate(db: SupportSQLiteDatabase) {
-                        // Seed in the app language at creation time (doc-2 sections 3 and 9-bis).
-                        val now = System.currentTimeMillis()
-                        app.resources.getStringArray(R.array.default_break_suggestions).forEach { text ->
-                            db.execSQL(
-                                "INSERT INTO break_suggestions (text, enabled, createdAt) VALUES (?, 1, ?)",
-                                arrayOf<Any>(text, now),
-                            )
-                        }
-                    }
-                })
+                .addCallback(seedCallback(app))
                 .build()
+        }
+
+        /** Seeds the default break suggestions in the app language at creation time (doc-2 sections 3 and 9-bis). */
+        fun seedCallback(context: Context): Callback {
+            val app = context.applicationContext
+            return object : Callback() {
+                override fun onCreate(db: SupportSQLiteDatabase) {
+                    val now = System.currentTimeMillis()
+                    app.resources.getStringArray(R.array.default_break_suggestions).forEach { text ->
+                        db.execSQL(
+                            "INSERT INTO break_suggestions (text, enabled, createdAt) VALUES (?, 1, ?)",
+                            arrayOf<Any>(text, now),
+                        )
+                    }
+                }
+            }
         }
     }
 }
