@@ -17,6 +17,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -27,13 +28,29 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.focuser.R
+import app.focuser.system.shouldShowOnboarding
+import app.focuser.ui.onboarding.OnboardingScreen
+import app.focuser.ui.rememberAppContainer
+import kotlinx.coroutines.flow.first
+
+/** Picks the start destination (onboarding if first run or a critical permission is missing), then shows the app. */
+@Composable
+fun FocuserNavHost() {
+    val container = rememberAppContainer()
+    val start by produceState<String?>(null) {
+        val completed = container.settingsRepository.onboardingCompleted.first()
+        val onboarding = shouldShowOnboarding(container.permissionChecker.check(), completed)
+        value = if (onboarding) Routes.ONBOARDING else Routes.DASHBOARD
+    }
+    start?.let { AppScaffold(it) }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FocuserNavHost() {
+private fun AppScaffold(startRoute: String) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val route = backStackEntry?.destination?.route ?: Routes.DASHBOARD
+    val route = backStackEntry?.destination?.route ?: startRoute
     val isDashboard = route == Routes.DASHBOARD
 
     Scaffold(
@@ -42,7 +59,7 @@ fun FocuserNavHost() {
             TopAppBar(
                 title = { Text(stringResource(titleForRoute(route))) },
                 navigationIcon = {
-                    if (!isDashboard) {
+                    if (!isDashboard && route != Routes.ONBOARDING) {
                         IconButton(onClick = { navController.popBackStack() }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
@@ -63,12 +80,20 @@ fun FocuserNavHost() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.DASHBOARD,
+            startDestination = startRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
+            composable(Routes.ONBOARDING) {
+                OnboardingScreen(onContinue = {
+                    navController.navigate(Routes.DASHBOARD) {
+                        popUpTo(Routes.ONBOARDING) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                })
+            }
             listOf(
                 Routes.DASHBOARD, Routes.HISTORY, Routes.TASKS,
-                Routes.SUGGESTIONS, Routes.SETTINGS, Routes.ONBOARDING,
+                Routes.SUGGESTIONS, Routes.SETTINGS,
             ).forEach { r ->
                 composable(r) { PlaceholderScreen(stringResource(titleForRoute(r))) }
             }

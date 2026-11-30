@@ -33,4 +33,25 @@
     <string name="screen_onboarding">Benvenuto</string>
     <string name="action_back">Indietro</string>
     <string name="action_more">Altre opzioni</string>
+    <string name="onboarding_intro">Focuser ha bisogno di alcuni permessi per suonare puntuale, anche a schermo spento.</string>
+    <string name="onboarding_continue">Continua</string>
+    <string name="onboarding_samsung_link">Impostazioni Samsung consigliate</string>
+    <string name="perm_granted">Concesso</string>
+    <string name="perm_missing">Mancante</string>
+    <string name="perm_grant">Concedi</string>
+    <string name="perm_notifications_name">Notifiche</string>
+    <string name="perm_notifications_desc">Mostra il timer in corso e gli avvisi di fine fase.</string>
+    <string name="perm_exact_alarms_name">Sveglie esatte</string>
+    <string name="perm_exact_alarms_desc">Fa terminare le fasi al secondo esatto, anche in standby.</string>
+    <string name="perm_full_screen_name">Notifiche a schermo intero</string>
+    <string name="perm_full_screen_desc">Accende lo schermo e mostra l\'avviso quando finisce una fase.</string>
+    <string name="perm_battery_name">Ottimizzazione batteria</string>
+    <string name="perm_battery_desc">Impedisce al sistema di chiudere il timer in background.</string>
+    <string name="samsung_title">Impostazioni Samsung consigliate</string>
+    <string name="samsung_step_battery">Impostazioni → App → Focuser → Batteria → Senza restrizioni.</string>
+    <string name="samsung_step_background">Impostazioni → Manutenzione dispositivo → Batteria → Limiti utilizzo in background → App mai in sospensione → aggiungi Focuser.</string>
+    <string name="samsung_step_notifications">Impostazioni → App → Focuser → Notifiche: consentile tutte e imposta il canale \"Fine fase\" su Avvisi (pop-up).</string>
+    <string name="samsung_step_special">Impostazioni → App → Focuser → Accesso speciale: concedi Sveglie e promemoria e Notifiche a schermo intero.</string>
+    <string name="samsung_step_edge">Edge lighting (feedback visivo senza suono): Impostazioni → Notifiche → Stile notifiche pop-up → Edge lighting; includi Focuser se l\'opzione esiste. L\'S23 Ultra non ha un LED di notifica.</string>
+    <string name="samsung_step_dnd">Se usi Non disturbare mentre lavori, aggiungi Focuser alle eccezioni (Notifiche → Non disturbare → App).</string>
 </resources>

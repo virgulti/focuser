@@ -33,4 +33,25 @@
     <string name="screen_onboarding">Welcome</string>
     <string name="action_back">Back</string>
     <string name="action_more">More options</string>
+    <string name="onboarding_intro">Focuser needs a few permissions to ring on time, even with the screen off.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_samsung_link">Recommended Samsung settings</string>
+    <string name="perm_granted">Granted</string>
+    <string name="perm_missing">Missing</string>
+    <string name="perm_grant">Grant</string>
+    <string name="perm_notifications_name">Notifications</string>
+    <string name="perm_notifications_desc">Shows the running timer and the end-of-phase alerts.</string>
+    <string name="perm_exact_alarms_name">Exact alarms</string>
+    <string name="perm_exact_alarms_desc">Makes phases end at the exact second, even in sleep mode.</string>
+    <string name="perm_full_screen_name">Full-screen notifications</string>
+    <string name="perm_full_screen_desc">Wakes the screen and shows the alert when a phase ends.</string>
+    <string name="perm_battery_name">Battery optimization</string>
+    <string name="perm_battery_desc">Stops the system from killing the timer in the background.</string>
+    <string name="samsung_title">Recommended Samsung settings</string>
+    <string name="samsung_step_battery">Settings → Apps → Focuser → Battery → Unrestricted.</string>
+    <string name="samsung_step_background">Settings → Device care → Battery → Background usage limits → Never sleeping apps → add Focuser.</string>
+    <string name="samsung_step_notifications">Settings → Apps → Focuser → Notifications: allow all and set the \"Phase end\" channel to Alerting (pop-up).</string>
+    <string name="samsung_step_special">Settings → Apps → Focuser → Special access: allow Alarms &amp; reminders and Full-screen notifications.</string>
+    <string name="samsung_step_edge">Edge lighting (visual feedback without sound): Settings → Notifications → Notification pop-up style → Edge lighting; include Focuser if the option exists. The S23 Ultra has no notification LED.</string>
+    <string name="samsung_step_dnd">If you use Do Not Disturb while working, add Focuser to the exceptions (Notifications → Do Not Disturb → Apps).</string>
 </resources>

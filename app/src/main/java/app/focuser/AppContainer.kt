@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.focuser.data.cycle.CycleStateStore
 import app.focuser.domain.CycleController
 import app.focuser.system.AlarmScheduler
+import app.focuser.system.PermissionChecker
 import app.focuser.system.alert.ServiceAlertLauncher
 import app.focuser.system.notifications.OngoingNotification
 import app.focuser.system.notifications.PhaseEndNotification
@@ -46,6 +47,7 @@ class AppContainer(val context: Context) {
             PhaseEndNotification(context, appScope, settingsRepository) { cycleController.state.value },
         )
     }
+    val permissionChecker by lazy { PermissionChecker(context) }
     val alertLauncher by lazy { ServiceAlertLauncher(context) }
     val widgetUpdater by lazy { LoggingWidgetUpdater() }
 

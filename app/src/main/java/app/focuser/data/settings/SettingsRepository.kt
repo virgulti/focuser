@@ -34,6 +34,9 @@ internal object SettingsKeys {
     val wakeScreen = booleanPreferencesKey("wakeScreen")
     val askTaskOnFocusEnd = booleanPreferencesKey("askTaskOnFocusEnd")
     val testMode = booleanPreferencesKey("testMode")
+
+    /** UI flag, not part of [AppSettings] (so it is not exported in backups). */
+    val onboardingCompleted = booleanPreferencesKey("onboardingCompleted")
 }
 
 private inline fun <reified E : Enum<E>> String?.toEnumOrNull(): E? =
@@ -103,6 +106,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     val settings: Flow<AppSettings> = dataStore.data.map { it.toAppSettings() }
 
     suspend fun current(): AppSettings = settings.first()
+
+    val onboardingCompleted: Flow<Boolean> =
+        dataStore.data.map { it[SettingsKeys.onboardingCompleted] ?: false }
+
+    suspend fun setOnboardingCompleted() {
+        dataStore.edit { it[SettingsKeys.onboardingCompleted] = true }
+    }
 
     /**
      * Applies [transform] atomically. Returns false (and writes nothing) if the result is invalid:
