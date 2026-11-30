@@ -10,3 +10,16 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# --- Focuser ---
+# kotlinx.serialization: DTO del backup (serializer companion + membri)
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class app.focuser.data.backup.**$$serializer { *; }
+-keepclassmembers class app.focuser.data.backup.** {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+# Room: entita, DAO e database generati (le regole di consumer di Room coprono il resto)
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class *
+-keep @androidx.room.Dao interface *
+# Componenti manifest (receiver, service, widget provider, activity) sono gia mantenuti da AAPT

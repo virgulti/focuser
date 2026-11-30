@@ -25,8 +25,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val storeFileProp = providers.gradleProperty("FOCUSER_STORE_FILE").orNull
+    val storePasswordProp = providers.gradleProperty("FOCUSER_STORE_PASSWORD").orNull
+    val keyAliasProp = providers.gradleProperty("FOCUSER_KEY_ALIAS").orNull
+    val keyPasswordProp = providers.gradleProperty("FOCUSER_KEY_PASSWORD").orNull
+    val hasReleaseSigning = listOf(storeFileProp, storePasswordProp, keyAliasProp, keyPasswordProp).all { it != null }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(storeFileProp!!)
+                storePassword = storePasswordProp
+                keyAlias = keyAliasProp
+                keyPassword = keyPasswordProp
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
