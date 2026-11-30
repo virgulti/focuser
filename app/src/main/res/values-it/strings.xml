@@ -124,4 +124,5 @@
     <string name="suggestion_error_too_long">Il testo è troppo lungo (max %1$d caratteri)</string>
     <string name="dashboard_break_ideas_empty">Aggiungi idee nella sezione Suggerimenti</string>
     <string name="notif_break_idea">Idea: %1$s</string>
+    <string name="settings_language">Lingua</string>
 </resources>
