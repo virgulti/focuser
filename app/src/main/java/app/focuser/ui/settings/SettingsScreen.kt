@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import app.focuser.ui.components.FocuserFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -186,7 +186,7 @@ private fun ScheduleSection(s: AppSettings, windowError: Boolean, update: Update
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         orderedDays().forEach { day ->
-            FilterChip(
+            FocuserFilterChip(
                 selected = day in s.activeDays,
                 onClick = { update { it.copy(activeDays = toggleDay(it.activeDays, day)) } },
                 label = { Text(dayLabel(day, locale)) },
@@ -261,8 +261,8 @@ private fun AlertsSection(s: AppSettings, update: Updater) {
     )
     Text(stringResource(R.string.settings_ring_mode), Modifier.padding(start = 16.dp, top = 8.dp))
     Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(s.ringMode == RingMode.SHORT, { update { it.copy(ringMode = RingMode.SHORT) } }, { Text(stringResource(R.string.settings_ring_short)) })
-        FilterChip(s.ringMode == RingMode.UNTIL_STOPPED, { update { it.copy(ringMode = RingMode.UNTIL_STOPPED) } }, { Text(stringResource(R.string.settings_ring_until_stop)) })
+        FocuserFilterChip(s.ringMode == RingMode.SHORT, { update { it.copy(ringMode = RingMode.SHORT) } }, { Text(stringResource(R.string.settings_ring_short)) })
+        FocuserFilterChip(s.ringMode == RingMode.UNTIL_STOPPED, { update { it.copy(ringMode = RingMode.UNTIL_STOPPED) } }, { Text(stringResource(R.string.settings_ring_until_stop)) })
     }
     SwitchRow(stringResource(R.string.settings_silent_mode), s.silentMode) { v -> update { it.copy(silentMode = v) } }
     SwitchRow(stringResource(R.string.settings_follow_ringer), s.followRingerMode) { v -> update { it.copy(followRingerMode = v) } }
@@ -275,7 +275,7 @@ private fun AlertsSection(s: AppSettings, update: Updater) {
                     VibrationPatternType.LONG -> R.string.settings_vib_long
                     VibrationPatternType.TRIPLE -> R.string.settings_vib_triple
                 }
-                FilterChip(s.vibrationPattern == p, { update { it.copy(vibrationPattern = p) } }, { Text(stringResource(label)) })
+                FocuserFilterChip(s.vibrationPattern == p, { update { it.copy(vibrationPattern = p) } }, { Text(stringResource(label)) })
             }
         }
     }

@@ -20,7 +20,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import app.focuser.ui.components.FocuserFilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -137,7 +137,7 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatsFilter.entries.forEach { f ->
-                    FilterChip(
+                    FocuserFilterChip(
                         selected = ui.filter == f,
                         onClick = { vm.setFilter(f) },
                         label = { Text(stringResource(filterLabel(f))) },
