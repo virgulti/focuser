@@ -162,4 +162,7 @@
     <string name="settings_test_mode">Test mode (minutes = seconds)</string>
     <string name="settings_section_info">Info</string>
     <string name="settings_version">Version</string>
+    <string name="widget_description">Focuser countdown for the current phase</string>
+    <string name="widget_idle_until">Paused until %1$s</string>
+    <string name="widget_idle_none">Not scheduled</string>
 </resources>

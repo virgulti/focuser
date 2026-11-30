@@ -16,7 +16,8 @@ import app.focuser.system.PermissionChecker
 import app.focuser.system.alert.ServiceAlertLauncher
 import app.focuser.system.notifications.OngoingNotification
 import app.focuser.system.notifications.PhaseEndNotification
-import app.focuser.system.LoggingWidgetUpdater
+import app.focuser.system.widget.FocuserWidgetUpdater
+import app.focuser.ui.dashboard.nextStartMillis
 import app.focuser.domain.pickSuggestions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -41,7 +42,7 @@ class AppContainer(val context: Context) {
 
     val cycleStateStore: CycleStateStore by lazy { CycleStateStore(context.cycleDataStore) }
 
-    // System ports: alarm, notification and alert launcher are real (TASK-9..11); the widget is a placeholder.
+    // System ports: alarm, notification and alert launcher are real (TASK-9..11); the widget is real (TASK-22).
     val alarmScheduler by lazy { AlarmScheduler(context) }
     val cycleNotifier by lazy {
         OngoingNotification(
@@ -55,7 +56,11 @@ class AppContainer(val context: Context) {
     }
     val permissionChecker by lazy { PermissionChecker(context) }
     val alertLauncher by lazy { ServiceAlertLauncher(context) }
-    val widgetUpdater by lazy { LoggingWidgetUpdater() }
+    val widgetUpdater by lazy {
+        FocuserWidgetUpdater(context, appScope, nowProvider = { clock.now() }) {
+            nextStartMillis(cycleStateStore.current(), settingsRepository.current(), clock.now(), java.time.ZoneId.systemDefault())
+        }
+    }
 
     val cycleController: CycleController by lazy {
         CycleController(

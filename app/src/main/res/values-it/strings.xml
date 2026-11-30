@@ -162,4 +162,7 @@
     <string name="settings_test_mode">Modalità test (minuti = secondi)</string>
     <string name="settings_section_info">Info</string>
     <string name="settings_version">Versione</string>
+    <string name="widget_description">Countdown di Focuser per la fase corrente</string>
+    <string name="widget_idle_until">In pausa fino a %1$s</string>
+    <string name="widget_idle_none">Nessun avvio previsto</string>
 </resources>
