@@ -98,13 +98,13 @@ class BackupFormatTest {
         assertEquals("\"l1\r\nl2\"", csvEscape("l1\r\nl2", ';'))
     }
 
-    @Test fun csvEnglishUsesCommaAndIsoDatesWithOffset() {
+    @Test fun csvEnglishUsesCommaAndLocalHhMm() {
         val start = 1_700_000_000_000 // 2023-11-14T23:13:20+01:00
         val csv = buildCsv(listOf(CsvBlock(start, start + 20 * 60_000, 20, "Write, \"report\"")), CsvDialect.EN, rome)
         val lines = csv.split("\r\n")
         assertEquals("date,start,end,minutes,xp,task", lines[0])
         assertEquals(
-            "2023-11-14,2023-11-14T23:13:20+01:00,2023-11-14T23:33:20+01:00,20,20,\"Write, \"\"report\"\"\"",
+            "2023-11-14,23:13,23:33,20,20,\"Write, \"\"report\"\"\"",
             lines[1],
         )
         assertEquals("", lines[2])
@@ -114,14 +114,14 @@ class BackupFormatTest {
         val csv = buildCsv(listOf(CsvBlock(0, 60_000, 1, null)), CsvDialect.IT, rome)
         val lines = csv.split("\r\n")
         assertEquals("data;inizio;fine;minuti;xp;task", lines[0])
-        assertEquals("1970-01-01;1970-01-01T01:00:00+01:00;1970-01-01T01:01:00+01:00;1;1;", lines[1])
+        assertEquals("1970-01-01;01:00;01:01;1;1;", lines[1])
     }
 
-    @Test fun csvRowsAreSortedByStartAndSummerOffsetIsUsed() {
+    @Test fun csvRowsAreSortedByStartAndSummerLocalTimeIsUsed() {
         val july = 1_720_000_000_000
         val csv = buildCsv(listOf(CsvBlock(july + 1000, july + 2000, 1, "b"), CsvBlock(july, july + 500, 1, "a")), CsvDialect.EN, rome)
         val rows = csv.trim().split("\r\n").drop(1)
         assertTrue(rows[0].endsWith(",a"))
-        assertTrue(rows[0].contains("+02:00"))
+        assertTrue(rows[0].startsWith("2024-07-03,11:46:40".substring(0, 11) + "11:46,11:46,"))
     }
 }

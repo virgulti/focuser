@@ -193,8 +193,8 @@ fun csvEscape(field: String, separator: Char): String =
     } else field
 
 /**
- * Builds the CSV text (without BOM; the writer adds it). Dates are ISO-8601: date is the local date,
- * start and end are date-times with the zone offset. Rows are sorted by start time.
+ * Builds the CSV text (without BOM; the writer adds it). Date is the local ISO date (yyyy-MM-dd),
+ * start and end are local HH:mm (Excel friendly). Rows are sorted by start time.
  */
 fun buildCsv(blocks: List<CsvBlock>, dialect: CsvDialect, zone: ZoneId): String {
     val sep = dialect.separator
@@ -206,8 +206,8 @@ fun buildCsv(blocks: List<CsvBlock>, dialect: CsvDialect, zone: ZoneId): String 
         val minutes = Math.round((b.endedAt - b.startedAt) / 60_000.0)
         val row = listOf(
             start.toLocalDate().toString(),
-            start.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
-            end.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+            start.format(HHMM),
+            end.format(HHMM),
             minutes.toString(),
             b.xp.toString(),
             b.taskName.orEmpty(),
