@@ -3,6 +3,7 @@ package app.focuser
 import android.app.Application
 import android.app.LocaleManager
 import android.os.LocaleList
+import kotlinx.coroutines.launch
 
 class FocuserApp : Application() {
     lateinit var container: AppContainer
@@ -16,6 +17,8 @@ class FocuserApp : Application() {
         if (localeManager.applicationLocales.isEmpty) {
             localeManager.applicationLocales = LocaleList.forLanguageTags("en")
         }
+        // Load the persisted cycle state so receivers and UI never see the default state.
+        container.appScope.launch { container.cycleController.loadState() }
         // TODO: create notification channels
     }
 }

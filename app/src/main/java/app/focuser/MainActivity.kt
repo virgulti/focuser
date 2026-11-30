@@ -2,6 +2,7 @@ package app.focuser
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +15,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.focuser.ui.theme.FocuserTheme
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        val container = (application as FocuserApp).container
+        container.appScope.launch { container.cycleController.reconcile() }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

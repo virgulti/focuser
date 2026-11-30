@@ -11,7 +11,7 @@ import app.focuser.data.settings.SettingsRepository
 import androidx.datastore.preferences.preferencesDataStore
 import app.focuser.data.cycle.CycleStateStore
 import app.focuser.domain.CycleController
-import app.focuser.system.LoggingAlarmScheduler
+import app.focuser.system.AlarmScheduler
 import app.focuser.system.LoggingAlertLauncher
 import app.focuser.system.LoggingCycleNotifier
 import app.focuser.system.LoggingWidgetUpdater
@@ -37,8 +37,8 @@ class AppContainer(val context: Context) {
 
     val cycleStateStore: CycleStateStore by lazy { CycleStateStore(context.cycleDataStore) }
 
-    // System ports: logging placeholders, replaced by the real implementations in TASK-9..12.
-    val alarmScheduler by lazy { LoggingAlarmScheduler() }
+    // System ports: the alarm scheduler is real (TASK-9); the others are logging placeholders for TASK-10..12.
+    val alarmScheduler by lazy { AlarmScheduler(context) }
     val cycleNotifier by lazy { LoggingCycleNotifier() }
     val alertLauncher by lazy { LoggingAlertLauncher() }
     val widgetUpdater by lazy { LoggingWidgetUpdater() }
