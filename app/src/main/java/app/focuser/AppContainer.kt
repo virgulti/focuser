@@ -14,6 +14,7 @@ import app.focuser.domain.CycleController
 import app.focuser.system.AlarmScheduler
 import app.focuser.system.alert.ServiceAlertLauncher
 import app.focuser.system.notifications.OngoingNotification
+import app.focuser.system.notifications.PhaseEndNotification
 import app.focuser.system.LoggingWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,12 @@ class AppContainer(val context: Context) {
 
     // System ports: alarm, notification and alert launcher are real (TASK-9..11); the widget is a placeholder.
     val alarmScheduler by lazy { AlarmScheduler(context) }
-    val cycleNotifier by lazy { OngoingNotification(context) }
+    val cycleNotifier by lazy {
+        OngoingNotification(
+            context,
+            PhaseEndNotification(context, appScope, settingsRepository) { cycleController.state.value },
+        )
+    }
     val alertLauncher by lazy { ServiceAlertLauncher(context) }
     val widgetUpdater by lazy { LoggingWidgetUpdater() }
 

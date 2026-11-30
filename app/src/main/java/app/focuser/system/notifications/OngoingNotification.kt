@@ -21,8 +21,8 @@ import java.util.Locale
 
 const val ONGOING_NOTIFICATION_ID = 2001
 
-/** Real [CycleNotifier]: permanent countdown notification. The phase-end part is TASK-12. */
-class OngoingNotification(private val context: Context) : CycleNotifier {
+/** Real [CycleNotifier]: permanent countdown notification; the phase-end part is delegated to [PhaseEndNotification]. */
+class OngoingNotification(private val context: Context, private val phaseEnd: PhaseEndNotification) : CycleNotifier {
     private val nm = context.getSystemService(NotificationManager::class.java)
 
     override fun showOngoing(state: CycleState) {
@@ -37,7 +37,7 @@ class OngoingNotification(private val context: Context) : CycleNotifier {
             .setContentTitle(context.getString(titleRes(state.phase)))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setColor(phaseColor(state.phase))
+            .setColor(phaseColor(state.phase).toArgb())
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setContentIntent(
                 PendingIntent.getActivity(
@@ -62,9 +62,8 @@ class OngoingNotification(private val context: Context) : CycleNotifier {
 
     override fun clearOngoing() = nm.cancel(ONGOING_NOTIFICATION_ID)
 
-    // TODO(TASK-12): real phase-end notification.
-    override fun showPhaseEnd(feedback: Feedback, blockId: Long?) { Log.d(LOG_TAG, "showPhaseEnd $feedback block=$blockId (TASK-12)") }
-    override fun clearPhaseEnd() { Log.d(LOG_TAG, "clearPhaseEnd (TASK-12)") }
+    override fun showPhaseEnd(feedback: Feedback, blockId: Long?) = phaseEnd.show(feedback, blockId)
+    override fun clearPhaseEnd() = phaseEnd.clear()
 
     private fun action(label: Int, action: String, requestCode: Int): Notification.Action {
         val intent = Intent(context, NotificationActionReceiver::class.java).setAction(action)
@@ -77,13 +76,6 @@ class OngoingNotification(private val context: Context) : CycleNotifier {
         Phase.LONG_BREAK -> R.string.notif_title_long_break
         else -> R.string.notif_title_focus
     }
-
-    private fun phaseColor(phase: Phase) = when (phase) {
-        Phase.FOCUS -> PhaseColors.Focus
-        Phase.BREAK -> PhaseColors.Break
-        Phase.LONG_BREAK -> PhaseColors.LongBreak
-        Phase.IDLE -> PhaseColors.Idle
-    }.toArgb()
 
     private fun formatRemaining(millis: Long): String {
         val total = (millis.coerceAtLeast(0) + 999) / 1000

@@ -1,0 +1,114 @@
+package app.focuser.system.notifications
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.util.Log
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import app.focuser.LOG_TAG
+import app.focuser.R
+import app.focuser.core.formatHhMm
+import app.focuser.data.cycle.CycleState
+import app.focuser.data.cycle.Phase
+import app.focuser.data.settings.SettingsRepository
+import app.focuser.domain.Feedback
+import app.focuser.system.alert.AlertActivity
+import app.focuser.ui.theme.PhaseColors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+const val PHASE_END_NOTIFICATION_ID = 2002
+
+/** Localized title of the phase that is starting (shared by the notification and AlertActivity). */
+fun phaseEndTitleRes(newPhase: Phase): Int = when (newPhase) {
+    Phase.FOCUS -> R.string.phase_end_focus
+    Phase.BREAK -> R.string.phase_end_break
+    Phase.LONG_BREAK -> R.string.phase_end_long_break
+    Phase.IDLE -> R.string.phase_end_day_over
+}
+
+fun phaseColor(phase: Phase): Color = when (phase) {
+    Phase.FOCUS -> PhaseColors.Focus
+    Phase.BREAK -> PhaseColors.Break
+    Phase.LONG_BREAK -> PhaseColors.LongBreak
+    Phase.IDLE -> PhaseColors.Idle
+}
+
+/**
+ * Phase-end notification (id 2002, channel phase_end). With settings.wakeScreen it carries a
+ * full-screen intent to [AlertActivity]; without the full-screen permission it degrades to a heads-up.
+ * It is the single user-visible phase-end notification: the AlertService foreground notification
+ * lives on a separate low-importance channel so the two never double up as heads-ups.
+ */
+class PhaseEndNotification(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val settings: SettingsRepository,
+    private val stateProvider: () -> CycleState,
+) {
+    private val nm = context.getSystemService(NotificationManager::class.java)
+
+    fun show(feedback: Feedback, blockId: Long?) {
+        val phaseEndsAt = if (feedback.newPhase == Phase.IDLE) 0L else stateProvider().phaseEndsAt
+        scope.launch {
+            try {
+                post(feedback, blockId, phaseEndsAt, settings.current().wakeScreen)
+            } catch (e: Exception) {
+                Log.e(LOG_TAG, "phase-end notification failed", e)
+            }
+        }
+    }
+
+    fun clear() = nm.cancel(PHASE_END_NOTIFICATION_ID)
+
+    private fun post(feedback: Feedback, blockId: Long?, phaseEndsAt: Long, wakeScreen: Boolean) {
+        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            Log.d(LOG_TAG, "POST_NOTIFICATIONS missing, phase-end notification skipped")
+            return
+        }
+        NotificationChannels.create(context)
+        val pi = PendingIntent.getActivity(
+            context, 5, alertIntent(context, feedback, blockId, phaseEndsAt),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val stop = PendingIntent.getBroadcast(
+            context, 6,
+            Intent(context, NotificationActionReceiver::class.java).setAction(NotificationActionReceiver.ACTION_STOP_ALERT),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val builder = Notification.Builder(context, NotificationChannels.PHASE_END)
+            .setSmallIcon(R.drawable.ic_stat_focuser)
+            .setContentTitle(context.getString(phaseEndTitleRes(feedback.newPhase)))
+            .setColor(phaseColor(feedback.newPhase).toArgb())
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .addAction(Notification.Action.Builder(null, context.getString(R.string.notif_action_stop), stop).build())
+        if (phaseEndsAt > 0) builder.setContentText(context.getString(R.string.phase_end_until, formatHhMm(phaseEndsAt)))
+        // TODO(TASK-17): quick task-assignment actions (top 3 tasks + "More...") when feedback.focusBlockToAssign != null.
+        if (wakeScreen) builder.setFullScreenIntent(pi, true)
+        nm.notify(PHASE_END_NOTIFICATION_ID, builder.build())
+        val fsi = android.os.Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
+        Log.d(LOG_TAG, "phase-end notification: new=${feedback.newPhase} wake=$wakeScreen fullScreenAllowed=$fsi")
+    }
+
+    companion object {
+        const val EXTRA_NEW_PHASE = "newPhase"
+        const val EXTRA_ENDED_PHASE = "endedPhase"
+        const val EXTRA_PHASE_ENDS_AT = "phaseEndsAt"
+        const val EXTRA_BLOCK_ID = "blockId"
+
+        fun alertIntent(context: Context, feedback: Feedback, blockId: Long?, phaseEndsAt: Long): Intent =
+            Intent(context, AlertActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(EXTRA_NEW_PHASE, feedback.newPhase.name)
+                .putExtra(EXTRA_ENDED_PHASE, feedback.endedPhase.name)
+                .putExtra(EXTRA_PHASE_ENDS_AT, phaseEndsAt)
+                .putExtra(EXTRA_BLOCK_ID, blockId ?: -1L)
+    }
+}

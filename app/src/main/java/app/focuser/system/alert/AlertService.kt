@@ -37,7 +37,7 @@ import kotlinx.coroutines.launch
 
 const val ALERT_NOTIFICATION_ID = 2003
 
-/** Real [AlertLauncher]: starts/stops [AlertService]. The full-screen AlertActivity is TASK-12. */
+/** Real [AlertLauncher]: starts/stops [AlertService]. The full-screen screen is AlertActivity, shown by the phase-end notification. */
 class ServiceAlertLauncher(private val context: Context) : AlertLauncher {
     override fun launch(feedback: Feedback) {
         val intent = Intent(context, AlertService::class.java).putExtra(AlertService.EXTRA_NEW_PHASE, feedback.newPhase.name)
@@ -172,7 +172,7 @@ class AlertService : Service() {
             Intent(this, NotificationActionReceiver::class.java).setAction(NotificationActionReceiver.ACTION_STOP_ALERT),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return Notification.Builder(this, NotificationChannels.PHASE_END)
+        return Notification.Builder(this, NotificationChannels.ALERT_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_focuser)
             .setContentTitle(getString(R.string.alert_notif_title))
             .setCategory(Notification.CATEGORY_ALARM)

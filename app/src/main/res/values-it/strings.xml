@@ -18,4 +18,11 @@
     <string name="notif_action_reset">Reset</string>
     <string name="notif_action_stop">Ferma</string>
     <string name="alert_notif_title">Fase terminata</string>
+    <string name="channel_alert_service_name">Suono di avviso</string>
+    <string name="phase_end_focus">Inizia il FOCUS</string>
+    <string name="phase_end_break">Inizia il BREAK</string>
+    <string name="phase_end_long_break">Pausa lunga</string>
+    <string name="phase_end_day_over">Fine giornata</string>
+    <string name="phase_end_until">fino alle %1$s</string>
+    <string name="alert_ok">OK</string>
 </resources>

@@ -2,4 +2,5 @@
 <resources>
 
     <style name="Theme.Focuser" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Focuser.Alert" parent="android:Theme.Material.NoActionBar" />
 </resources>

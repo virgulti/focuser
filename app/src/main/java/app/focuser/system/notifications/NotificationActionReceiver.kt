@@ -16,7 +16,10 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 ACTION_PAUSE -> controller.pause()
                 ACTION_RESUME -> controller.resume()
                 ACTION_RESET -> controller.reset()
-                ACTION_STOP_ALERT -> container.alertLauncher.stop()
+                ACTION_STOP_ALERT -> {
+                    container.alertLauncher.stop()
+                    container.cycleNotifier.clearPhaseEnd()
+                }
             }
         }
     }
@@ -26,6 +29,6 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val ACTION_RESUME = "app.focuser.action.RESUME"
         const val ACTION_RESET = "app.focuser.action.RESET"
         const val ACTION_STOP_ALERT = "app.focuser.action.STOP_ALERT"
-        // ASSIGN_TASK(blockId, taskId) arrives with TASK-12.
+        // ASSIGN_TASK(blockId, taskId) arrives with TASK-17.
     }
 }
