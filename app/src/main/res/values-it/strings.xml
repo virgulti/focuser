@@ -54,4 +54,12 @@
     <string name="samsung_step_special">Impostazioni → App → Focuser → Accesso speciale: concedi Sveglie e promemoria e Notifiche a schermo intero.</string>
     <string name="samsung_step_edge">Edge lighting (feedback visivo senza suono): Impostazioni → Notifiche → Stile notifiche pop-up → Edge lighting; includi Focuser se l\'opzione esiste. L\'S23 Ultra non ha un LED di notifica.</string>
     <string name="samsung_step_dnd">Se usi Non disturbare mentre lavori, aggiungi Focuser alle eccezioni (Notifiche → Non disturbare → App).</string>
+    <string name="task_picker_title">Scegli un task</string>
+    <string name="task_picker_new_task">Nuovo task</string>
+    <string name="task_picker_add">Aggiungi</string>
+    <string name="task_picker_skip">Salta</string>
+    <string name="task_picker_remove">Rimuovi assegnazione</string>
+    <string name="task_error_empty">Il nome non può essere vuoto</string>
+    <string name="task_error_too_long">Il nome è troppo lungo (max %1$d caratteri)</string>
+    <string name="task_error_duplicate">Esiste già un task con questo nome</string>
 </resources>
