@@ -39,6 +39,9 @@
             android:name=".system.PhaseAlarmReceiver"
             android:exported="false" />
         <receiver
+            android:name=".system.notifications.NotificationActionReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".system.BootReceiver"
             android:exported="true">
             <intent-filter>

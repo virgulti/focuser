@@ -3,6 +3,7 @@ package app.focuser
 import android.app.Application
 import android.app.LocaleManager
 import android.os.LocaleList
+import app.focuser.system.notifications.NotificationChannels
 import kotlinx.coroutines.launch
 
 class FocuserApp : Application() {
@@ -19,6 +20,6 @@ class FocuserApp : Application() {
         }
         // Load the persisted cycle state so receivers and UI never see the default state.
         container.appScope.launch { container.cycleController.loadState() }
-        // TODO: create notification channels
+        NotificationChannels.create(this)
     }
 }

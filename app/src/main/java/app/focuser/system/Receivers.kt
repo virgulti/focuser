@@ -10,7 +10,7 @@ import app.focuser.domain.CycleController
 import kotlinx.coroutines.launch
 
 /** Runs [block] on the application scope, keeping the receiver alive with goAsync(). */
-private fun BroadcastReceiver.runAsync(context: Context, label: String, block: suspend (CycleController) -> Unit) {
+internal fun BroadcastReceiver.runAsync(context: Context, label: String, block: suspend (CycleController) -> Unit) {
     val container = (context.applicationContext as FocuserApp).container
     val pending = goAsync()
     container.appScope.launch {

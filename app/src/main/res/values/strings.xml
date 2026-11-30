@@ -7,4 +7,13 @@
         <item>Take 10 deep breaths</item>
         <item>Walk for a couple of minutes</item>
     </string-array>
+    <string name="channel_ongoing_name">Running timer</string>
+    <string name="channel_phase_end_name">Phase end</string>
+    <string name="notif_title_focus">Focus</string>
+    <string name="notif_title_break">Break</string>
+    <string name="notif_title_long_break">Long break</string>
+    <string name="notif_paused_text">Paused – %1$s remaining</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+    <string name="notif_action_reset">Reset</string>
 </resources>
