@@ -25,4 +25,12 @@
     <string name="phase_end_day_over">Fine giornata</string>
     <string name="phase_end_until">fino alle %1$s</string>
     <string name="alert_ok">OK</string>
+    <string name="screen_dashboard">Focuser</string>
+    <string name="screen_history">Storico</string>
+    <string name="screen_tasks">Task</string>
+    <string name="screen_suggestions">Suggerimenti</string>
+    <string name="screen_settings">Impostazioni</string>
+    <string name="screen_onboarding">Benvenuto</string>
+    <string name="action_back">Indietro</string>
+    <string name="action_more">Altre opzioni</string>
 </resources>
