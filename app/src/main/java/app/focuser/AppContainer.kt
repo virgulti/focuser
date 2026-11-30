@@ -7,6 +7,10 @@ import app.focuser.data.db.FocuserDatabase
 import app.focuser.data.repo.FocusBlockRepository
 import app.focuser.data.repo.SuggestionRepository
 import app.focuser.data.repo.TaskRepository
+import app.focuser.data.settings.SettingsRepository
+import androidx.datastore.preferences.preferencesDataStore
+
+private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
 class AppContainer(val context: Context) {
     val clock: Clock = SystemClock()
@@ -16,6 +20,8 @@ class AppContainer(val context: Context) {
     val focusBlockRepository: FocusBlockRepository by lazy { FocusBlockRepository(database.focusBlockDao()) }
     val suggestionRepository: SuggestionRepository by lazy { SuggestionRepository(database.breakSuggestionDao(), clock) }
 
-    // TODO: SettingsRepository, CycleStateStore (DataStore)
+    val settingsRepository: SettingsRepository by lazy { SettingsRepository(context.settingsDataStore) }
+
+    // TODO: CycleStateStore (DataStore)
     // TODO: AlarmScheduler, CycleController
 }
