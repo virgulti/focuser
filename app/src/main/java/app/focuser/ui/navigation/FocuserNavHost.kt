@@ -23,6 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import app.focuser.ui.history.HistoryScreen
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -95,12 +98,22 @@ private fun AppScaffold(startRoute: String) {
             }
             composable(Routes.DASHBOARD) {
                 DashboardScreen(onOpenHistory = {
-                    navController.navigate(Routes.HISTORY) { launchSingleTop = true }
+                    navController.navigate(Routes.history(onlyUnassigned = true)) { launchSingleTop = true }
                 })
+            }
+            composable(
+                Routes.HISTORY_PATTERN,
+                arguments = listOf(
+                    navArgument(Routes.ARG_ONLY_UNASSIGNED) {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    },
+                ),
+            ) { entry ->
+                HistoryScreen(onlyUnassigned = entry.arguments?.getBoolean(Routes.ARG_ONLY_UNASSIGNED) ?: false)
             }
             composable(Routes.TASKS) { TasksScreen() }
             listOf(
-                Routes.HISTORY,
                 Routes.SUGGESTIONS, Routes.SETTINGS,
             ).forEach { r ->
                 composable(r) { PlaceholderScreen(stringResource(titleForRoute(r))) }

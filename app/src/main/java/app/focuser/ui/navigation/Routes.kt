@@ -7,6 +7,10 @@ import app.focuser.R
 object Routes {
     const val DASHBOARD = "dashboard"
     const val HISTORY = "history"
+    const val ARG_ONLY_UNASSIGNED = "onlyUnassigned"
+    const val HISTORY_PATTERN = "history?$ARG_ONLY_UNASSIGNED={$ARG_ONLY_UNASSIGNED}"
+
+    fun history(onlyUnassigned: Boolean = false) = "history?$ARG_ONLY_UNASSIGNED=$onlyUnassigned"
     const val TASKS = "tasks"
     const val SUGGESTIONS = "suggestions"
     const val SETTINGS = "settings"
@@ -22,7 +26,7 @@ enum class MenuDestination(val route: String, @StringRes val titleRes: Int) {
 }
 
 @StringRes
-fun titleForRoute(route: String?): Int = when (route) {
+fun titleForRoute(route: String?): Int = when (route?.substringBefore('?')) {
     Routes.HISTORY -> R.string.screen_history
     Routes.TASKS -> R.string.screen_tasks
     Routes.SUGGESTIONS -> R.string.screen_suggestions

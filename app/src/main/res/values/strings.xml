@@ -105,4 +105,14 @@
     <string name="tasks_menu_archive">Archive</string>
     <string name="tasks_menu_restore">Restore</string>
     <string name="action_save">Save</string>
+    <string name="history_only_unassigned">Only unassigned</string>
+    <string name="history_empty">No focus blocks in this period</string>
+    <string name="history_unassigned">Unassigned</string>
+    <string name="history_xp">+%1$d XP</string>
+    <string name="history_duration_min">%1$d min</string>
+    <string name="history_duration_sec">%1$d s</string>
+    <string name="history_load_more">Load 30 more days</string>
+    <string name="history_delete_title">Delete block?</string>
+    <string name="history_delete_text">The focus block and its XP will be removed permanently.</string>
+    <string name="action_delete">Delete</string>
 </resources>
