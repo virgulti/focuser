@@ -165,4 +165,16 @@
     <string name="widget_description">Countdown di Focuser per la fase corrente</string>
     <string name="widget_idle_until">In pausa fino a %1$s</string>
     <string name="widget_idle_none">Nessun avvio previsto</string>
+    <string name="settings_section_backup">Backup</string>
+    <string name="backup_export_json">Esporta dati (JSON)</string>
+    <string name="backup_import_json">Importa dati (JSON)</string>
+    <string name="backup_export_csv">Esporta blocchi Focus (CSV)</string>
+    <string name="backup_export_ok">Backup salvato</string>
+    <string name="backup_csv_ok">CSV salvato</string>
+    <string name="backup_export_error">Impossibile salvare il file</string>
+    <string name="backup_import_ok">Dati ripristinati</string>
+    <string name="backup_import_error">File di backup non valido. I tuoi dati non sono stati modificati.</string>
+    <string name="backup_import_confirm_title">Importare il backup?</string>
+    <string name="backup_import_confirm_body">Sostituirà tutti i dati attuali (task, blocchi Focus, suggerimenti e impostazioni).</string>
+    <string name="backup_import_confirm_action">Sostituisci</string>
 </resources>

@@ -35,6 +35,10 @@ class AppContainer(val context: Context) {
     val focusBlockRepository: FocusBlockRepository by lazy { FocusBlockRepository(database.focusBlockDao()) }
     val suggestionRepository: SuggestionRepository by lazy { SuggestionRepository(database.breakSuggestionDao(), clock) }
 
+    val backupManager: app.focuser.data.backup.BackupManager by lazy {
+        app.focuser.data.backup.BackupManager(database, settingsRepository, clock)
+    }
+
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(context.settingsDataStore) }
 
     /** Application-wide scope for work that must outlive any screen. */

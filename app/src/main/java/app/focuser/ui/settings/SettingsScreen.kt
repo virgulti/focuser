@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -25,6 +26,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +37,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,12 +65,15 @@ import java.util.Locale
 
 private typealias Updater = ((AppSettings) -> AppSettings) -> Unit
 
-/** Settings screen (doc-1 sections 2 and 5.5, without backup). The language section comes first. */
+/** Settings screen (doc-1 sections 2 and 5.5). The language section comes first. */
 @Composable
 fun SettingsScreen(onOpenOnboarding: () -> Unit = {}) {
     val vm = containerViewModel { SettingsViewModel(it.settingsRepository, it.cycleController) }
     val settings by vm.settings.collectAsStateWithLifecycle()
     val windowError by vm.windowError.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
             .fillMaxSize()
@@ -78,6 +86,8 @@ fun SettingsScreen(onOpenOnboarding: () -> Unit = {}) {
         ScheduleSection(s, windowError, vm::update)
         AlertsSection(s, vm::update)
         PermissionsSection(onOpenOnboarding)
+        SectionHeader(stringResource(R.string.settings_section_backup))
+        BackupSection { msg -> scope.launch { snackbar.showSnackbar(msg) } }
         if (BuildConfig.DEBUG) {
             SectionHeader(stringResource(R.string.settings_section_debug))
             SwitchRow(stringResource(R.string.settings_test_mode), s.testMode) { v -> vm.update { it.copy(testMode = v) } }
@@ -87,6 +97,8 @@ fun SettingsScreen(onOpenOnboarding: () -> Unit = {}) {
             headlineContent = { Text(stringResource(R.string.settings_version)) },
             supportingContent = { Text(BuildConfig.VERSION_NAME) },
         )
+    }
+    SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 

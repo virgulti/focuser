@@ -8,6 +8,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TaskDao {
+    @Query("SELECT * FROM tasks ORDER BY id ASC")
+    suspend fun getAll(): List<TaskEntity>
+
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertAll(items: List<TaskEntity>)
+
     @Insert
     suspend fun insert(task: TaskEntity): Long
 
@@ -53,6 +62,15 @@ interface TaskDao {
 
 @Dao
 interface FocusBlockDao {
+    @Query("SELECT * FROM focus_blocks ORDER BY id ASC")
+    suspend fun getAll(): List<FocusBlockEntity>
+
+    @Query("DELETE FROM focus_blocks")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertAll(items: List<FocusBlockEntity>)
+
     @Insert
     suspend fun insert(block: FocusBlockEntity): Long
 
@@ -90,6 +108,15 @@ interface FocusBlockDao {
 
 @Dao
 interface BreakSuggestionDao {
+    @Query("SELECT * FROM break_suggestions ORDER BY id ASC")
+    suspend fun getAll(): List<BreakSuggestionEntity>
+
+    @Query("DELETE FROM break_suggestions")
+    suspend fun deleteAll()
+
+    @Insert
+    suspend fun insertAll(items: List<BreakSuggestionEntity>)
+
     @Insert
     suspend fun insert(suggestion: BreakSuggestionEntity): Long
 
