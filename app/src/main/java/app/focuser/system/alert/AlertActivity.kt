@@ -101,7 +101,7 @@ private fun AlertScreen(ui: AlertUi, onOk: () -> Unit, onAssign: (Long?) -> Unit
     ) {
         Text(
             text = stringResource(phaseEndTitleRes(ui.newPhase)),
-            color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            color = Color.White, fontSize = 44.sp, lineHeight = 52.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
         )
         if (ui.newPhase != Phase.IDLE && ui.phaseEndsAt > 0) {
             Spacer(Modifier.height(12.dp))
