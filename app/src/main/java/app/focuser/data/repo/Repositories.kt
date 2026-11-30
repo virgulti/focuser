@@ -10,6 +10,7 @@ import app.focuser.data.db.TaskDao
 import app.focuser.data.db.TaskEntity
 import app.focuser.data.db.TaskStat
 import app.focuser.data.db.TaskWithXp
+import app.focuser.domain.FocusBlockWriter
 import kotlinx.coroutines.flow.Flow
 
 class TaskRepository(private val dao: TaskDao, private val clock: Clock) {
@@ -37,11 +38,11 @@ class TaskRepository(private val dao: TaskDao, private val clock: Clock) {
     suspend fun topTasks(limit: Int): List<TaskEntity> = dao.topTasks(limit)
 }
 
-class FocusBlockRepository(private val dao: FocusBlockDao) {
-    suspend fun insert(startedAt: Long, endedAt: Long, xp: Int): Long =
+class FocusBlockRepository(private val dao: FocusBlockDao) : FocusBlockWriter {
+    override suspend fun insert(startedAt: Long, endedAt: Long, xp: Int): Long =
         dao.insert(FocusBlockEntity(startedAt = startedAt, endedAt = endedAt, taskId = null, xp = xp))
 
-    suspend fun assign(blockId: Long, taskId: Long?) = dao.assign(blockId, taskId)
+    override suspend fun assign(blockId: Long, taskId: Long?) = dao.assign(blockId, taskId)
 
     suspend fun delete(id: Long) = dao.delete(id)
 

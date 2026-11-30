@@ -9,8 +9,18 @@ import app.focuser.data.repo.SuggestionRepository
 import app.focuser.data.repo.TaskRepository
 import app.focuser.data.settings.SettingsRepository
 import androidx.datastore.preferences.preferencesDataStore
+import app.focuser.data.cycle.CycleStateStore
+import app.focuser.domain.CycleController
+import app.focuser.system.LoggingAlarmScheduler
+import app.focuser.system.LoggingAlertLauncher
+import app.focuser.system.LoggingCycleNotifier
+import app.focuser.system.LoggingWidgetUpdater
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
+private val Context.cycleDataStore by preferencesDataStore(name = "cycle_state")
 
 class AppContainer(val context: Context) {
     val clock: Clock = SystemClock()
@@ -22,6 +32,21 @@ class AppContainer(val context: Context) {
 
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(context.settingsDataStore) }
 
-    // TODO: CycleStateStore (DataStore)
-    // TODO: AlarmScheduler, CycleController
+    /** Application-wide scope for work that must outlive any screen. */
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val cycleStateStore: CycleStateStore by lazy { CycleStateStore(context.cycleDataStore) }
+
+    // System ports: logging placeholders, replaced by the real implementations in TASK-9..12.
+    val alarmScheduler by lazy { LoggingAlarmScheduler() }
+    val cycleNotifier by lazy { LoggingCycleNotifier() }
+    val alertLauncher by lazy { LoggingAlertLauncher() }
+    val widgetUpdater by lazy { LoggingWidgetUpdater() }
+
+    val cycleController: CycleController by lazy {
+        CycleController(
+            cycleStateStore, settingsRepository, focusBlockRepository,
+            alarmScheduler, cycleNotifier, alertLauncher, widgetUpdater, clock,
+        )
+    }
 }
