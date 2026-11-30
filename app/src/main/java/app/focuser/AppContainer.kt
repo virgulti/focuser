@@ -12,7 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import app.focuser.data.cycle.CycleStateStore
 import app.focuser.domain.CycleController
 import app.focuser.system.AlarmScheduler
-import app.focuser.system.LoggingAlertLauncher
+import app.focuser.system.alert.ServiceAlertLauncher
 import app.focuser.system.notifications.OngoingNotification
 import app.focuser.system.LoggingWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
@@ -37,10 +37,10 @@ class AppContainer(val context: Context) {
 
     val cycleStateStore: CycleStateStore by lazy { CycleStateStore(context.cycleDataStore) }
 
-    // System ports: the alarm scheduler is real (TASK-9); the others are logging placeholders for TASK-10..12.
+    // System ports: alarm, notification and alert launcher are real (TASK-9..11); the widget is a placeholder.
     val alarmScheduler by lazy { AlarmScheduler(context) }
     val cycleNotifier by lazy { OngoingNotification(context) }
-    val alertLauncher by lazy { LoggingAlertLauncher() }
+    val alertLauncher by lazy { ServiceAlertLauncher(context) }
     val widgetUpdater by lazy { LoggingWidgetUpdater() }
 
     val cycleController: CycleController by lazy {

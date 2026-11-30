@@ -16,4 +16,6 @@
     <string name="notif_action_pause">Pausa</string>
     <string name="notif_action_resume">Riprendi</string>
     <string name="notif_action_reset">Reset</string>
+    <string name="notif_action_stop">Ferma</string>
+    <string name="alert_notif_title">Fase terminata</string>
 </resources>
