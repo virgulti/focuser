@@ -62,4 +62,32 @@
     <string name="task_error_empty">The name cannot be empty</string>
     <string name="task_error_too_long">The name is too long (max %1$d characters)</string>
     <string name="task_error_duplicate">A task with this name already exists</string>
+    <string name="phase_idle">Idle</string>
+    <string name="dashboard_paused">Paused</string>
+    <string name="dashboard_ends_at">ends at %1$s</string>
+    <string name="dashboard_focus_today">Focus no. %1$d today</string>
+    <string name="dashboard_next_start">Next start: %1$s</string>
+    <string name="dashboard_break_ideas">Break ideas</string>
+    <string name="dashboard_empty">No focus recorded in this period</string>
+    <string name="dashboard_unassigned">Unassigned (%1$d)</string>
+    <plurals name="dashboard_blocks_xp">
+        <item quantity="one">%1$d block · %2$d XP</item>
+        <item quantity="other">%1$d blocks · %2$d XP</item>
+    </plurals>
+    <string name="filter_today">Today</string>
+    <string name="filter_week">Week</string>
+    <string name="filter_all">All time</string>
+    <string name="action_start">Start</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="confirm_reset_title">Reset?</string>
+    <string name="confirm_reset_text">The current phase is dropped (an interrupted focus is not recorded) and a new focus starts now.</string>
+    <string name="confirm_stop_title">Stop?</string>
+    <string name="confirm_stop_text">The cycle stops until the next start (an interrupted focus is not recorded).</string>
+    <string name="silent_on">Silent mode on: tap to turn it off</string>
+    <string name="silent_off">Silent mode off: tap to turn it on</string>
 </resources>

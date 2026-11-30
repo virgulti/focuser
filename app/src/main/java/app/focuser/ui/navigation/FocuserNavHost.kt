@@ -29,6 +29,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.focuser.R
 import app.focuser.system.shouldShowOnboarding
+import app.focuser.ui.dashboard.DashboardScreen
 import app.focuser.ui.onboarding.OnboardingScreen
 import app.focuser.ui.rememberAppContainer
 import kotlinx.coroutines.flow.first
@@ -91,8 +92,13 @@ private fun AppScaffold(startRoute: String) {
                     }
                 })
             }
+            composable(Routes.DASHBOARD) {
+                DashboardScreen(onOpenHistory = {
+                    navController.navigate(Routes.HISTORY) { launchSingleTop = true }
+                })
+            }
             listOf(
-                Routes.DASHBOARD, Routes.HISTORY, Routes.TASKS,
+                Routes.HISTORY, Routes.TASKS,
                 Routes.SUGGESTIONS, Routes.SETTINGS,
             ).forEach { r ->
                 composable(r) { PlaceholderScreen(stringResource(titleForRoute(r))) }

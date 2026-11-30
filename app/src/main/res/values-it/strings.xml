@@ -62,4 +62,32 @@
     <string name="task_error_empty">Il nome non può essere vuoto</string>
     <string name="task_error_too_long">Il nome è troppo lungo (max %1$d caratteri)</string>
     <string name="task_error_duplicate">Esiste già un task con questo nome</string>
+    <string name="phase_idle">Inattivo</string>
+    <string name="dashboard_paused">In pausa</string>
+    <string name="dashboard_ends_at">termina alle %1$s</string>
+    <string name="dashboard_focus_today">Focus n° %1$d oggi</string>
+    <string name="dashboard_next_start">Prossimo avvio: %1$s</string>
+    <string name="dashboard_break_ideas">Idee per la pausa</string>
+    <string name="dashboard_empty">Nessun focus registrato in questo periodo</string>
+    <string name="dashboard_unassigned">Non assegnati (%1$d)</string>
+    <plurals name="dashboard_blocks_xp">
+        <item quantity="one">%1$d blocco · %2$d XP</item>
+        <item quantity="other">%1$d blocchi · %2$d XP</item>
+    </plurals>
+    <string name="filter_today">Oggi</string>
+    <string name="filter_week">Settimana</string>
+    <string name="filter_all">Sempre</string>
+    <string name="action_start">Avvia</string>
+    <string name="action_pause">Pausa</string>
+    <string name="action_resume">Riprendi</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_confirm">Conferma</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="confirm_reset_title">Reset?</string>
+    <string name="confirm_reset_text">La fase corrente viene scartata (un focus interrotto non viene registrato) e parte subito un nuovo focus.</string>
+    <string name="confirm_stop_title">Stop?</string>
+    <string name="confirm_stop_text">Il ciclo si ferma fino al prossimo avvio (un focus interrotto non viene registrato).</string>
+    <string name="silent_on">Modalità silenziosa attiva: tocca per disattivarla</string>
+    <string name="silent_off">Modalità silenziosa disattiva: tocca per attivarla</string>
 </resources>

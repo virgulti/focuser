@@ -1,0 +1,306 @@
+package app.focuser.ui.dashboard
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.focuser.R
+import app.focuser.core.formatHhMm
+import app.focuser.core.formatMmSs
+import app.focuser.data.cycle.CycleState
+import app.focuser.data.cycle.Phase
+import app.focuser.ui.containerViewModel
+import app.focuser.ui.rememberAppContainer
+import app.focuser.ui.theme.PhaseColors
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+fun phaseColor(phase: Phase): Color = when (phase) {
+    Phase.FOCUS -> PhaseColors.Focus
+    Phase.BREAK -> PhaseColors.Break
+    Phase.LONG_BREAK -> PhaseColors.LongBreak
+    Phase.IDLE -> PhaseColors.Idle
+}
+
+private fun phaseNameRes(phase: Phase): Int = when (phase) {
+    Phase.FOCUS -> R.string.notif_title_focus
+    Phase.BREAK -> R.string.notif_title_break
+    Phase.LONG_BREAK -> R.string.notif_title_long_break
+    Phase.IDLE -> R.string.phase_idle
+}
+
+private enum class Confirm { RESET, STOP }
+
+@Composable
+fun DashboardScreen(onOpenHistory: () -> Unit) {
+    val container = rememberAppContainer()
+    val vm = containerViewModel {
+        DashboardViewModel(it.cycleController, it.settingsRepository, it.focusBlockRepository, it.clock)
+    }
+    val ui by vm.state.collectAsState()
+    val clock = container.clock
+
+    // Re-evaluated every second, only while a phase is running and not paused.
+    var now by remember { mutableLongStateOf(clock.now()) }
+    LaunchedEffect(ui.cycle.phase, ui.cycle.isPaused, ui.cycle.phaseEndsAt) {
+        now = clock.now()
+        while (shouldTick(ui.cycle)) {
+            delay(1000L - (clock.now() % 1000L))
+            now = clock.now()
+        }
+    }
+
+    var confirm by remember { mutableStateOf<Confirm?>(null) }
+    val zone = remember { ZoneId.systemDefault() }
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            PhaseCard(
+                cycle = ui.cycle,
+                now = now,
+                zone = zone,
+                nextStart = nextStartMillis(ui.cycle, ui.settings, now, zone),
+                locale = locale,
+                silent = ui.settings.silentMode,
+                onToggleSilent = vm::toggleSilent,
+            )
+        }
+        item {
+            CommandRow(
+                commands = commandsFor(ui.cycle),
+                onStart = vm::start, onPause = vm::pause, onResume = vm::resume,
+                onReset = { confirm = Confirm.RESET }, onStop = { confirm = Confirm.STOP },
+            )
+        }
+        if (ui.cycle.phase == Phase.BREAK || ui.cycle.phase == Phase.LONG_BREAK) {
+            // Break ideas card: implemented by TASK-20.
+            item { BreakIdeasPlaceholder() }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatsFilter.entries.forEach { f ->
+                    FilterChip(
+                        selected = ui.filter == f,
+                        onClick = { vm.setFilter(f) },
+                        label = { Text(stringResource(filterLabel(f))) },
+                    )
+                }
+            }
+        }
+        if (ui.stats.isEmpty() && ui.unassigned == 0) {
+            item {
+                Text(
+                    stringResource(R.string.dashboard_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(vertical = 16.dp).fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        items(ui.stats, key = { it.taskId }) { stat ->
+            ListItem(
+                headlineContent = { Text(stat.name) },
+                supportingContent = {
+                    Text(pluralStringResource(R.plurals.dashboard_blocks_xp, stat.blocks, stat.blocks, stat.xp))
+                },
+            )
+            HorizontalDivider()
+        }
+        if (ui.unassigned > 0) {
+            item {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.dashboard_unassigned, ui.unassigned)) },
+                    modifier = Modifier.clickable(onClick = onOpenHistory),
+                )
+            }
+        }
+    }
+
+    confirm?.let { c ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = {
+                Text(stringResource(if (c == Confirm.RESET) R.string.confirm_reset_title else R.string.confirm_stop_title))
+            },
+            text = {
+                Text(stringResource(if (c == Confirm.RESET) R.string.confirm_reset_text else R.string.confirm_stop_text))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (c == Confirm.RESET) vm.reset() else vm.stop()
+                    confirm = null
+                }) { Text(stringResource(R.string.action_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+private fun filterLabel(f: StatsFilter): Int = when (f) {
+    StatsFilter.TODAY -> R.string.filter_today
+    StatsFilter.WEEK -> R.string.filter_week
+    StatsFilter.ALL -> R.string.filter_all
+}
+
+@Composable
+private fun PhaseCard(
+    cycle: CycleState,
+    now: Long,
+    zone: ZoneId,
+    nextStart: Long?,
+    locale: Locale,
+    silent: Boolean,
+    onToggleSilent: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = phaseColor(cycle.phase), contentColor = Color.White),
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Box(Modifier.fillMaxWidth().padding(24.dp)) {
+            SilentToggle(silent, onToggleSilent, Modifier.align(Alignment.TopEnd))
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(stringResource(phaseNameRes(cycle.phase)), fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                if (cycle.phase != Phase.IDLE) {
+                    Text(
+                        formatMmSs(remainingMillis(cycle, now)),
+                        fontSize = 72.sp,
+                        fontWeight = FontWeight.Light,
+                    )
+                    if (cycle.isPaused) {
+                        Text(stringResource(R.string.dashboard_paused), style = MaterialTheme.typography.titleMedium)
+                    }
+                    phaseEndMillis(cycle, now)?.let {
+                        Text(stringResource(R.string.dashboard_ends_at, formatHhMm(it, zone)))
+                    }
+                } else if (nextStart != null) {
+                    val fmt = DateTimeFormatter.ofPattern("EEE HH:mm", locale)
+                    Text(
+                        stringResource(
+                            R.string.dashboard_next_start,
+                            fmt.format(Instant.ofEpochMilli(nextStart).atZone(zone)),
+                        ),
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+                Text(
+                    stringResource(R.string.dashboard_focus_today, focusNumberToday(cycle)),
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SilentToggle(silent: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val desc = stringResource(if (silent) R.string.silent_on else R.string.silent_off)
+    IconButton(onClick = onToggle, modifier = modifier) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Notifications, contentDescription = desc, tint = Color.White)
+            if (silent) {
+                Canvas(Modifier.size(24.dp)) {
+                    drawLine(
+                        Color.White, Offset(2.dp.toPx(), 2.dp.toPx()),
+                        Offset(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
+                        strokeWidth = 2.5.dp.toPx(), cap = StrokeCap.Round,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CommandRow(
+    commands: Commands,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onReset: () -> Unit,
+    onStop: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (commands.start) Button(onClick = onStart, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.action_start))
+        }
+        if (commands.pause) Button(onClick = onPause, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.action_pause))
+        }
+        if (commands.resume) Button(onClick = onResume, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.action_resume))
+        }
+        if (commands.reset) OutlinedButton(onClick = onReset, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.action_reset))
+        }
+        if (commands.stop) OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.action_stop))
+        }
+    }
+}
+
+@Composable
+private fun BreakIdeasPlaceholder() {
+    Card(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.dashboard_break_ideas),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}

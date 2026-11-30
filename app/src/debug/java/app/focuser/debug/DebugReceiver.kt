@@ -7,6 +7,7 @@ import android.util.Log
 import app.focuser.FocuserApp
 import app.focuser.LOG_TAG
 import app.focuser.data.settings.RingMode
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -14,7 +15,7 @@ import java.time.LocalTime
 /**
  * Debug-only adb trigger (not part of release builds):
  * `adb shell am broadcast -a app.focuser.debug.START -n app.focuser/.debug.DebugReceiver`
- * Actions: START (test mode, all days, 20 s focus / 10 s break; optional `--es ring UNTIL_STOPPED`), RECONCILE, RESET, STOP.
+ * Actions: START (test mode, all days, 20 s focus / 10 s break; optional `--es ring UNTIL_STOPPED`), RECONCILE, RESET, STOP, SEED (assign unassigned blocks to test tasks).
  */
 class DebugReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -34,6 +35,15 @@ class DebugReceiver : BroadcastReceiver() {
                             )
                         }
                         c.cycleController.start()
+                    }
+                    "app.focuser.debug.SEED" -> {
+                        // Assigns the unassigned blocks alternately to two test tasks (ranking check).
+                        val names = listOf("Study", "Write report")
+                        val ids = names.map { n -> c.taskRepository.create(n).getOrNull() ?: 0L }
+                        val blocks = c.focusBlockRepository.observeBlocksBetween(0, Long.MAX_VALUE).first()
+                        blocks.filter { it.taskId == null }.forEachIndexed { i, b ->
+                            c.cycleController.assignBlock(b.id, ids[i % 2].takeIf { it != 0L })
+                        }
                     }
                     "app.focuser.debug.RECONCILE" -> c.cycleController.reconcile()
                     "app.focuser.debug.STOP" -> c.cycleController.stop()
