@@ -45,6 +45,19 @@ class DebugReceiver : BroadcastReceiver() {
                             c.cycleController.assignBlock(b.id, ids[i % 2].takeIf { it != 0L })
                         }
                     }
+                    "app.focuser.debug.NOTIFY", "app.focuser.debug.ALERT" -> {
+                        // Re-posts the phase-end notification (or opens AlertActivity) for the newest unassigned block.
+                        val b = c.focusBlockRepository.observeBlocksBetween(0, Long.MAX_VALUE).first()
+                            .filter { it.taskId == null }.maxByOrNull { it.id }
+                        val fb = app.focuser.domain.Feedback(
+                            app.focuser.data.cycle.Phase.FOCUS, app.focuser.data.cycle.Phase.BREAK, null,
+                        )
+                        if (intent.action?.endsWith("NOTIFY") == true) c.cycleNotifier.showPhaseEnd(fb, b?.id)
+                        else context.startActivity(
+                            app.focuser.system.notifications.PhaseEndNotification
+                                .alertIntent(context, fb, b?.id, System.currentTimeMillis() + 600_000),
+                        )
+                    }
                     "app.focuser.debug.RECONCILE" -> c.cycleController.reconcile()
                     "app.focuser.debug.STOP" -> c.cycleController.stop()
                     "app.focuser.debug.RESET" -> c.cycleController.reset()

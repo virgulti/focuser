@@ -44,7 +44,7 @@ class AppContainer(val context: Context) {
     val cycleNotifier by lazy {
         OngoingNotification(
             context,
-            PhaseEndNotification(context, appScope, settingsRepository) { cycleController.state.value },
+            PhaseEndNotification(context, appScope, settingsRepository, taskRepository::topTasks) { cycleController.state.value },
         )
     }
     val permissionChecker by lazy { PermissionChecker(context) }

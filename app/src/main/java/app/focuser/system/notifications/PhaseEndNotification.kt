@@ -15,6 +15,7 @@ import app.focuser.R
 import app.focuser.core.formatHhMm
 import app.focuser.data.cycle.CycleState
 import app.focuser.data.cycle.Phase
+import app.focuser.data.db.TaskEntity
 import app.focuser.data.settings.SettingsRepository
 import app.focuser.domain.Feedback
 import app.focuser.system.alert.AlertActivity
@@ -49,6 +50,7 @@ class PhaseEndNotification(
     private val context: Context,
     private val scope: CoroutineScope,
     private val settings: SettingsRepository,
+    private val topTasks: suspend (Int) -> List<TaskEntity>,
     private val stateProvider: () -> CycleState,
 ) {
     private val nm = context.getSystemService(NotificationManager::class.java)
@@ -57,7 +59,10 @@ class PhaseEndNotification(
         val phaseEndsAt = if (feedback.newPhase == Phase.IDLE) 0L else stateProvider().phaseEndsAt
         scope.launch {
             try {
-                post(feedback, blockId, phaseEndsAt, settings.current().wakeScreen)
+                val current = settings.current()
+                val askBlock = blockId.takeIf { current.askTaskOnFocusEnd }
+                val quick = if (askBlock != null) quickAssignTasks(topTasks(QUICK_ASSIGN_MAX)) else emptyList()
+                post(feedback, askBlock, phaseEndsAt, current.wakeScreen, quick)
             } catch (e: Exception) {
                 Log.e(LOG_TAG, "phase-end notification failed", e)
             }
@@ -66,7 +71,7 @@ class PhaseEndNotification(
 
     fun clear() = nm.cancel(PHASE_END_NOTIFICATION_ID)
 
-    private fun post(feedback: Feedback, blockId: Long?, phaseEndsAt: Long, wakeScreen: Boolean) {
+    private fun post(feedback: Feedback, blockId: Long?, phaseEndsAt: Long, wakeScreen: Boolean, quick: List<TaskEntity>) {
         if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             Log.d(LOG_TAG, "POST_NOTIFICATIONS missing, phase-end notification skipped")
             return
@@ -90,7 +95,20 @@ class PhaseEndNotification(
             .setContentIntent(pi)
             .addAction(Notification.Action.Builder(null, context.getString(R.string.notif_action_stop), stop).build())
         if (phaseEndsAt > 0) builder.setContentText(context.getString(R.string.phase_end_until, formatHhMm(phaseEndsAt)))
-        // TODO(TASK-17): quick task-assignment actions (top 3 tasks + "More...") when feedback.focusBlockToAssign != null.
+        if (blockId != null) {
+            quick.forEach { task ->
+                val assign = PendingIntent.getBroadcast(
+                    context, assignRequestCode(blockId, task.id),
+                    Intent(context, NotificationActionReceiver::class.java)
+                        .setAction(NotificationActionReceiver.ACTION_ASSIGN_TASK)
+                        .putExtra(EXTRA_BLOCK_ID, blockId)
+                        .putExtra(NotificationActionReceiver.EXTRA_TASK_ID, task.id),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+                builder.addAction(Notification.Action.Builder(null, quickActionLabel(task.name), assign).build())
+            }
+            builder.addAction(Notification.Action.Builder(null, context.getString(R.string.notif_action_more), pi).build())
+        }
         if (wakeScreen) builder.setFullScreenIntent(pi, true)
         nm.notify(PHASE_END_NOTIFICATION_ID, builder.build())
         val fsi = android.os.Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
@@ -98,6 +116,7 @@ class PhaseEndNotification(
     }
 
     companion object {
+        const val QUICK_ASSIGN_MAX = 3
         const val EXTRA_NEW_PHASE = "newPhase"
         const val EXTRA_ENDED_PHASE = "endedPhase"
         const val EXTRA_PHASE_ENDS_AT = "phaseEndsAt"
@@ -112,3 +131,15 @@ class PhaseEndNotification(
                 .putExtra(EXTRA_BLOCK_ID, blockId ?: -1L)
     }
 }
+
+/** Tasks offered as one-tap notification actions: active ones, at most [PhaseEndNotification.QUICK_ASSIGN_MAX]. */
+fun quickAssignTasks(top: List<TaskEntity>): List<TaskEntity> =
+    top.filter { !it.archived }.distinctBy { it.id }.take(PhaseEndNotification.QUICK_ASSIGN_MAX)
+
+/** Notification action labels must stay short. */
+fun quickActionLabel(name: String, max: Int = 20): String =
+    if (name.length <= max) name else name.take(max - 1).trimEnd() + "\u2026"
+
+/** Unique per (block, task) so PendingIntents never collide; kept clear of the fixed codes 1..9. */
+fun assignRequestCode(blockId: Long, taskId: Long): Int =
+    (100 + (blockId * 31 + taskId) % 1_000_000).toInt()

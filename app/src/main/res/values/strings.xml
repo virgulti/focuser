@@ -16,6 +16,7 @@
     <string name="notif_action_pause">Pause</string>
     <string name="notif_action_resume">Resume</string>
     <string name="notif_action_reset">Reset</string>
+    <string name="notif_action_more">More…</string>
     <string name="notif_action_stop">Stop</string>
     <string name="alert_notif_title">Phase ended</string>
     <string name="channel_alert_service_name">Alert sound</string>

@@ -29,6 +29,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.focuser.FocuserApp
+import kotlinx.coroutines.launch
+import app.focuser.ui.components.TaskPickerContent
+import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
+import app.focuser.ui.theme.FocuserTheme
 import app.focuser.R
 import app.focuser.core.formatHhMm
 import app.focuser.data.cycle.Phase
@@ -48,7 +53,19 @@ class AlertActivity : ComponentActivity() {
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         ui = parse(intent)
-        setContent { AlertScreen(ui, onOk = { finish() }) }
+        setContent {
+            AlertScreen(
+                ui,
+                onOk = { finish() },
+                onAssign = { taskId ->
+                    ui.blockId?.let { id ->
+                        val c = (application as FocuserApp).container
+                        c.appScope.launch { c.cycleController.assignBlock(id, taskId) }
+                    }
+                    finish()
+                },
+            )
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -75,7 +92,7 @@ class AlertActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AlertScreen(ui: AlertUi, onOk: () -> Unit) {
+private fun AlertScreen(ui: AlertUi, onOk: () -> Unit, onAssign: (Long?) -> Unit) = FocuserTheme {
     Column(
         modifier = Modifier.fillMaxSize().background(phaseColor(ui.newPhase)).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -92,8 +109,17 @@ private fun AlertScreen(ui: AlertUi, onOk: () -> Unit) {
                 color = Color.White, fontSize = 24.sp, textAlign = TextAlign.Center,
             )
         }
-        // TODO(TASK-17): TaskPicker for ui.blockId goes here.
-        Spacer(Modifier.height(48.dp))
+        if (ui.blockId != null) {
+            Spacer(Modifier.height(16.dp))
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            ) {
+                TaskPickerContent(onPick = onAssign, onSkip = onOk, modifier = Modifier.padding(vertical = 12.dp))
+            }
+        }
+        Spacer(Modifier.height(24.dp))
         Button(
             onClick = onOk,
             modifier = Modifier.fillMaxWidth().height(72.dp),
