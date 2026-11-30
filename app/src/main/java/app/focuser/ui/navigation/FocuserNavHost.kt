@@ -32,6 +32,7 @@ import app.focuser.system.shouldShowOnboarding
 import app.focuser.ui.dashboard.DashboardScreen
 import app.focuser.ui.onboarding.OnboardingScreen
 import app.focuser.ui.rememberAppContainer
+import app.focuser.ui.tasks.TasksScreen
 import kotlinx.coroutines.flow.first
 
 /** Picks the start destination (onboarding if first run or a critical permission is missing), then shows the app. */
@@ -97,8 +98,9 @@ private fun AppScaffold(startRoute: String) {
                     navController.navigate(Routes.HISTORY) { launchSingleTop = true }
                 })
             }
+            composable(Routes.TASKS) { TasksScreen() }
             listOf(
-                Routes.HISTORY, Routes.TASKS,
+                Routes.HISTORY,
                 Routes.SUGGESTIONS, Routes.SETTINGS,
             ).forEach { r ->
                 composable(r) { PlaceholderScreen(stringResource(titleForRoute(r))) }

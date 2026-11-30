@@ -54,6 +54,7 @@ data class TaskWithXp(
     val archived: Boolean,
     val createdAt: Long,
     val xp: Int,
+    val blocks: Int,
 )
 
 data class FocusBlockWithTask(

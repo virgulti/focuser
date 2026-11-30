@@ -42,7 +42,7 @@ interface TaskDao {
     @Query(
         """
         SELECT t.id AS id, t.name AS name, t.archived AS archived, t.createdAt AS createdAt,
-               COALESCE(SUM(b.xp), 0) AS xp
+               COALESCE(SUM(b.xp), 0) AS xp, COUNT(b.id) AS blocks
         FROM tasks t LEFT JOIN focus_blocks b ON b.taskId = t.id
         WHERE :includeArchived = 1 OR t.archived = 0
         GROUP BY t.id ORDER BY t.name COLLATE NOCASE ASC

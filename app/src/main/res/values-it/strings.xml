@@ -91,4 +91,18 @@
     <string name="confirm_stop_text">Il ciclo si ferma fino al prossimo avvio (un focus interrotto non viene registrato).</string>
     <string name="silent_on">Modalità silenziosa attiva: tocca per disattivarla</string>
     <string name="silent_off">Modalità silenziosa disattiva: tocca per attivarla</string>
+    <string name="tasks_empty">Nessun task. Tocca + per crearne uno.</string>
+    <string name="tasks_show_archived">Mostra archiviati</string>
+    <string name="tasks_add">Nuovo task</string>
+    <string name="tasks_rename_title">Rinomina task</string>
+    <string name="tasks_xp_badge">XP %1$s</string>
+    <plurals name="tasks_blocks_always">
+        <item quantity="one">%1$d blocco in totale</item>
+        <item quantity="other">%1$d blocchi in totale</item>
+    </plurals>
+    <string name="tasks_archived_tag">archiviato</string>
+    <string name="tasks_menu_rename">Rinomina</string>
+    <string name="tasks_menu_archive">Archivia</string>
+    <string name="tasks_menu_restore">Ripristina</string>
+    <string name="action_save">Salva</string>
 </resources>

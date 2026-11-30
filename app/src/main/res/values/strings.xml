@@ -91,4 +91,18 @@
     <string name="confirm_stop_text">The cycle stops until the next start (an interrupted focus is not recorded).</string>
     <string name="silent_on">Silent mode on: tap to turn it off</string>
     <string name="silent_off">Silent mode off: tap to turn it on</string>
+    <string name="tasks_empty">No tasks yet. Tap + to create one.</string>
+    <string name="tasks_show_archived">Show archived</string>
+    <string name="tasks_add">New task</string>
+    <string name="tasks_rename_title">Rename task</string>
+    <string name="tasks_xp_badge">XP %1$s</string>
+    <plurals name="tasks_blocks_always">
+        <item quantity="one">%1$d block of all time</item>
+        <item quantity="other">%1$d blocks of all time</item>
+    </plurals>
+    <string name="tasks_archived_tag">archived</string>
+    <string name="tasks_menu_rename">Rename</string>
+    <string name="tasks_menu_archive">Archive</string>
+    <string name="tasks_menu_restore">Restore</string>
+    <string name="action_save">Save</string>
 </resources>
