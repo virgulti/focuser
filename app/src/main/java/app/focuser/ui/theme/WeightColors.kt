@@ -5,7 +5,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-val NeutralGray = Color(0xFF8E8E8E)
+val NeutralGray = Color(0xFFE6E6E6)
 
 /**
  * Tile color for a task weight (0..10). Pure: no android.* so it is JVM-testable.
