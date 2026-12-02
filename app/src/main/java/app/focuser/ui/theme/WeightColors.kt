@@ -70,3 +70,13 @@ internal fun fromHsv(h: Float, s: Float, v: Float): Color {
     }
     return Color(r + m, g + m, b + m)
 }
+
+/**
+ * Stroke around the white weight number in badges: the "pure" accent of the weight band.
+ * 6..10 = primary, 1..5 = orange (complement), 0 = red.
+ */
+fun weightStrokeColor(weight: Int, primary: Color): Color = when (weight.coerceIn(0, 10)) {
+    in 6..10 -> primary
+    in 1..5 -> complementOf(primary)
+    else -> withHue(primary, 0f)
+}

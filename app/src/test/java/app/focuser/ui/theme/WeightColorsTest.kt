@@ -51,4 +51,10 @@ class WeightColorsTest {
     @Test fun hsvRoundTrip() {
         assertColor(primary, fromHsv(toHsv(primary).first, toHsv(primary).second, toHsv(primary).third))
     }
+
+    @Test fun strokeColorsByBand() {
+        for (w in 6..10) assertColor(primary, weightStrokeColor(w, primary))
+        for (w in 1..5) assertColor(weightColor(1, primary), weightStrokeColor(w, primary))
+        assertColor(weightColor(0, primary), weightStrokeColor(0, primary))
+    }
 }

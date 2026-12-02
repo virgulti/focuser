@@ -41,11 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,6 +62,7 @@ import app.focuser.domain.MIN_WEIGHT
 import app.focuser.ui.components.taskNameErrorText
 import app.focuser.ui.containerViewModel
 import app.focuser.ui.theme.weightColor
+import app.focuser.ui.theme.weightStrokeColor
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -244,26 +248,47 @@ private fun TaskRow(
     )
 }
 
-/** Weight badge next to the task name: the number on the same color as the task's Dashboard tiles. */
+/**
+ * Weight badge left of the task name: background = the task's Dashboard tile color, number in white
+ * with a 1dp outline in the band's accent (blue 6-10, orange 1-5, red 0).
+ */
 @Composable
 private fun WeightBadge(weight: Int, dimmed: Boolean) {
-    val bg = weightColor(weight, MaterialTheme.colorScheme.primary)
-    // 0.3: white on full blue/red (lum ~0.2), black on pastel mixes and orange (lum 0.45+).
-    val fg = if (bg.luminance() > 0.3f) Color.Black else Color.White
+    val primary = MaterialTheme.colorScheme.primary
     val desc = stringResource(R.string.tasks_weight_value, weight)
     Surface(
         shape = RoundedCornerShape(percent = 50),
-        color = bg,
+        color = weightColor(weight, primary),
         modifier = Modifier.alpha(if (dimmed) 0.5f else 1f).semantics { contentDescription = desc },
     ) {
+        // Same width for every weight (fits "10"); shorter values are centered.
+        Box(
+            Modifier.defaultMinSize(minWidth = 32.dp).padding(horizontal = 4.dp, vertical = 2.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            OutlinedText(
+                weight.toString(),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                fill = Color.White,
+                stroke = weightStrokeColor(weight, primary),
+            )
+        }
+    }
+}
+
+/**
+ * Text with an outline: a stroked copy underneath and the filled text on top. The stroke is drawn
+ * 2x [outline] wide and centered on the glyph edge, so [outline] stays visible outside the letters.
+ */
+@Composable
+private fun OutlinedText(text: String, style: TextStyle, fill: Color, stroke: Color, outline: Dp = 1.dp) {
+    val strokePx = with(LocalDensity.current) { (outline * 2).toPx() }
+    Box(contentAlignment = Alignment.Center) {
         Text(
-            weight.toString(),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = fg,
-            textAlign = TextAlign.Center,
-            // Same width for every weight (fits "10"); shorter values are centered.
-            modifier = Modifier.defaultMinSize(minWidth = 32.dp).padding(horizontal = 4.dp, vertical = 2.dp),
+            text,
+            color = stroke,
+            style = style.copy(drawStyle = Stroke(width = strokePx, join = StrokeJoin.Round)),
         )
+        Text(text, color = fill, style = style)
     }
 }
