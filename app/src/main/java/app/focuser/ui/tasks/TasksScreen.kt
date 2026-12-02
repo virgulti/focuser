@@ -2,6 +2,8 @@ package app.focuser.ui.tasks
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -37,6 +39,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +58,7 @@ import app.focuser.domain.MAX_WEIGHT
 import app.focuser.domain.MIN_WEIGHT
 import app.focuser.ui.components.taskNameErrorText
 import app.focuser.ui.containerViewModel
+import app.focuser.ui.theme.weightColor
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -175,15 +185,18 @@ private fun TaskRow(
     val muted = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
     ListItem(
         headlineContent = {
-            Text(
-                task.name,
-                color = if (task.archived) muted else MaterialTheme.colorScheme.onSurface,
-                textDecoration = if (task.archived) TextDecoration.LineThrough else null,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    task.name,
+                    color = if (task.archived) muted else MaterialTheme.colorScheme.onSurface,
+                    textDecoration = if (task.archived) TextDecoration.LineThrough else null,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                WeightBadge(task.weight, dimmed = task.archived)
+            }
         },
         supportingContent = {
-            val count = pluralStringResource(R.plurals.tasks_blocks_always, task.blocks, task.blocks)
-            val base = "$count · ${stringResource(R.string.tasks_weight_value, task.weight)}"
+            val base = pluralStringResource(R.plurals.tasks_blocks_always, task.blocks, task.blocks)
             Text(
                 if (task.archived) "$base · ${stringResource(R.string.tasks_archived_tag)}" else base,
                 color = if (task.archived) muted else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -231,4 +244,26 @@ private fun TaskRow(
             }
         },
     )
+}
+
+/** Weight badge next to the task name: the number on the same color as the task's Dashboard tiles. */
+@Composable
+private fun WeightBadge(weight: Int, dimmed: Boolean) {
+    val bg = weightColor(weight, MaterialTheme.colorScheme.primary)
+    val fg = if (bg.luminance() > 0.5f) Color.Black else Color.White
+    val desc = stringResource(R.string.tasks_weight_value, weight)
+    Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = bg,
+        modifier = Modifier.alpha(if (dimmed) 0.5f else 1f).semantics { contentDescription = desc },
+    ) {
+        Text(
+            weight.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            color = fg,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.defaultMinSize(minWidth = 22.dp).padding(horizontal = 4.dp, vertical = 2.dp),
+        )
+    }
 }
