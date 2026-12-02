@@ -23,7 +23,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import app.focuser.ui.components.FocuserFilterChip
+import app.focuser.ui.components.FilterIcon
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -147,13 +150,30 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatsFilter.entries.forEach { f ->
-                    FocuserFilterChip(
-                        selected = ui.filter == f,
-                        onClick = { vm.setFilter(f) },
-                        label = { Text(stringResource(filterLabel(f))) },
-                    )
+            // One segmented bar for the period filters, with a funnel icon on the left (TASK-31).
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    FilterIcon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+                val filters = StatsFilter.entries
+                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                    filters.forEachIndexed { i, f ->
+                        SegmentedButton(
+                            selected = ui.filter == f,
+                            onClick = { vm.setFilter(f) },
+                            shape = SegmentedButtonDefaults.itemShape(index = i, count = filters.size),
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.primary,
+                                activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                                activeBorderColor = MaterialTheme.colorScheme.primary,
+                                inactiveBorderColor = MaterialTheme.colorScheme.outline,
+                            ),
+                            label = { Text(stringResource(filterLabel(f)), maxLines = 1) },
+                        )
+                    }
                 }
             }
         }
