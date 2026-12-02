@@ -54,6 +54,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -143,12 +146,20 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                 onStart = vm::start, onPause = vm::pause, onResume = vm::resume,
                 onReset = { confirm = Confirm.RESET }, onStop = { confirm = Confirm.STOP },
             )
-            TodaySummaryCard(ui.today, locale)
-            if (ui.cycle.phase == Phase.BREAK || ui.cycle.phase == Phase.LONG_BREAK) {
-                val picks = remember(ui.enabledSuggestions, ui.cycle.phaseStartedAt) {
-                    pickSuggestions(ui.enabledSuggestions, ui.cycle.phaseStartedAt)
+            // During a break the ideas card takes the place of the summary (no performance focus
+            // while resting), in exactly the same height: the summary stays laid out but invisible.
+            val onBreak = ui.cycle.phase == Phase.BREAK || ui.cycle.phase == Phase.LONG_BREAK
+            Box {
+                TodaySummaryCard(
+                    ui.today, locale,
+                    modifier = if (onBreak) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
+                )
+                if (onBreak) {
+                    val picks = remember(ui.enabledSuggestions, ui.cycle.phaseStartedAt) {
+                        pickSuggestions(ui.enabledSuggestions, ui.cycle.phaseStartedAt)
+                    }
+                    BreakIdeasCard(picks.map { it.text }, Modifier.matchParentSize())
                 }
-                BreakIdeasCard(picks.map { it.text })
             }
             // One segmented bar for the period filters (TASK-31). The funnel icon is the bar's first,
             // narrow, non-clickable segment: same height, primary background, white icon.
@@ -345,11 +356,11 @@ private fun CommandRow(
 }
 
 @Composable
-private fun TodaySummaryCard(summary: DailySummary, locale: Locale) {
+private fun TodaySummaryCard(summary: DailySummary, locale: Locale, modifier: Modifier = Modifier) {
     val productivity = summary.productivity?.let { String.format(locale, "%.1f", it) }
         ?: stringResource(R.string.dashboard_today_none)
     // Three separate side-by-side cards, one per value (no title).
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         SummaryValue(stringResource(R.string.dashboard_today_xp), summary.xp.toString(), Modifier.weight(1f))
         SummaryValue(
             stringResource(R.string.dashboard_today_blocks), summary.assignedBlocks.toString(), Modifier.weight(1f),
@@ -408,14 +419,23 @@ private fun SummaryValue(label: String, value: String, modifier: Modifier = Modi
 }
 
 @Composable
-private fun BreakIdeasCard(ideas: List<String>) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.dashboard_break_ideas), style = MaterialTheme.typography.titleMedium)
+private fun BreakIdeasCard(ideas: List<String>, modifier: Modifier = Modifier) {
+    // In the summary's slot: compact, two ideas on one line each (what fits that height).
+    Card(modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+        ) {
+            Text(stringResource(R.string.dashboard_break_ideas), style = MaterialTheme.typography.titleSmall)
             if (ideas.isEmpty()) {
                 Text(stringResource(R.string.dashboard_break_ideas_empty), style = MaterialTheme.typography.bodyMedium)
             } else {
-                ideas.forEach { Text("\u2022 $it", style = MaterialTheme.typography.bodyLarge) }
+                ideas.take(2).forEach {
+                    Text(
+                        "\u2022 $it", style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
