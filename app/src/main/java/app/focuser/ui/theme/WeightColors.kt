@@ -7,6 +7,9 @@ import kotlin.math.min
 
 val NeutralGray = Color(0xFFE6E6E6)
 
+/** Tiles of unassigned blocks in the Dashboard ranking: 20% black, darker than [NeutralGray] to stand out. */
+val UnassignedGray = Color(0xFFCCCCCC)
+
 /**
  * Tile color for a task weight (0..10). Pure: no android.* so it is JVM-testable.
  * 10 = primary; 9..6 = primary mixed 80/60/40/20% over gray; 5..2 = orange (primary hue + 180)

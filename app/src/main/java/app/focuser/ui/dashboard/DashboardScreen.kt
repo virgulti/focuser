@@ -69,7 +69,7 @@ import app.focuser.domain.pickSuggestions
 import app.focuser.ui.containerViewModel
 import app.focuser.ui.rememberAppContainer
 import app.focuser.ui.theme.PhaseColors
-import app.focuser.ui.theme.NeutralGray
+import app.focuser.ui.theme.UnassignedGray
 import app.focuser.ui.theme.weightColor
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -199,11 +199,11 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                     }
                     if (ui.unassigned > 0) {
                         if (ui.stats.isNotEmpty()) RankingDivider()
-                        // Unassigned blocks: neutral-gray tiles, tap opens History to assign them.
+                        // Unassigned blocks: gray tiles (20% black), tap opens History to assign them.
                         RankingRow(
                             title = stringResource(R.string.dashboard_unassigned, ui.unassigned),
                             blocks = ui.unassigned,
-                            tileColor = NeutralGray,
+                            tileColor = UnassignedGray,
                             modifier = Modifier.clickable(onClick = onOpenHistory),
                         )
                     }
