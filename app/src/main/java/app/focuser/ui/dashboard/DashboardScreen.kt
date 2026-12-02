@@ -157,21 +157,21 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
         }
         item {
             // One segmented bar for the period filters (TASK-31). The funnel icon is the bar's first,
-            // narrow, non-clickable segment: same outline and height, card-gray background.
+            // narrow, non-clickable segment: same height, primary background, white icon.
             val filters = StatsFilter.entries
             val segments = filters.size + 1
             val iconShape = SegmentedButtonDefaults.itemShape(index = 0, count = segments)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.width(48.dp).height(ButtonDefaults.MinHeight)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, iconShape)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, iconShape),
+                        .background(MaterialTheme.colorScheme.primary, iconShape)
+                        .border(1.dp, MaterialTheme.colorScheme.primary, iconShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         FilterIcon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = Color.White,
                         modifier = Modifier.size(20.dp),
                     )
                 }
