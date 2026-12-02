@@ -264,7 +264,8 @@ private fun WeightBadge(weight: Int, dimmed: Boolean) {
             fontWeight = FontWeight.Bold,
             color = fg,
             textAlign = TextAlign.Center,
-            modifier = Modifier.defaultMinSize(minWidth = 24.dp).padding(horizontal = 8.dp, vertical = 2.dp),
+            // Same width for every weight (fits "10"); shorter values are centered.
+            modifier = Modifier.defaultMinSize(minWidth = 32.dp).padding(horizontal = 4.dp, vertical = 2.dp),
         )
     }
 }
