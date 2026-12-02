@@ -69,6 +69,7 @@ import app.focuser.domain.pickSuggestions
 import app.focuser.ui.containerViewModel
 import app.focuser.ui.rememberAppContainer
 import app.focuser.ui.theme.PhaseColors
+import app.focuser.ui.theme.NeutralGray
 import app.focuser.ui.theme.weightColor
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -198,11 +199,12 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                     }
                     if (ui.unassigned > 0) {
                         if (ui.stats.isNotEmpty()) RankingDivider()
-                        Text(
-                            stringResource(R.string.dashboard_unassigned, ui.unassigned),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenHistory)
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                        // Unassigned blocks: neutral-gray tiles, tap opens History to assign them.
+                        RankingRow(
+                            title = stringResource(R.string.dashboard_unassigned, ui.unassigned),
+                            blocks = ui.unassigned,
+                            tileColor = NeutralGray,
+                            modifier = Modifier.clickable(onClick = onOpenHistory),
                         )
                     }
                 }
@@ -355,25 +357,30 @@ private fun RankingDivider() {
 }
 
 /** Ranking row: "Name (n) · m XP" and one tile per block in the task's weight color (TASK-29). */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TaskRankingRow(stat: TaskStat) {
-    val tileColor = weightColor(stat.weight, MaterialTheme.colorScheme.primary)
-    val tilesDesc = pluralStringResource(R.plurals.dashboard_blocks_tiles, stat.blocks, stat.blocks)
+    RankingRow(
+        title = stringResource(R.string.dashboard_task_header, stat.name, stat.blocks, stat.xp),
+        blocks = stat.blocks,
+        tileColor = weightColor(stat.weight, MaterialTheme.colorScheme.primary),
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RankingRow(title: String, blocks: Int, tileColor: Color, modifier: Modifier = Modifier) {
+    val tilesDesc = pluralStringResource(R.plurals.dashboard_blocks_tiles, blocks, blocks)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        modifier.fillMaxWidth().padding(horizontal = 4.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(
-            stringResource(R.string.dashboard_task_header, stat.name, stat.blocks, stat.xp),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        Text(title, style = MaterialTheme.typography.bodyLarge)
         FlowRow(
             modifier = Modifier.semantics { contentDescription = tilesDesc },
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            repeat(stat.blocks) {
+            repeat(blocks) {
                 Box(Modifier.size(14.dp).background(tileColor, RoundedCornerShape(4.dp)))
             }
         }
