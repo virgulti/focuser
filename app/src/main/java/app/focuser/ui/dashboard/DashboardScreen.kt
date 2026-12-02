@@ -2,6 +2,11 @@ package app.focuser.ui.dashboard
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -151,21 +156,32 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
             }
         }
         item {
-            // One segmented bar for the period filters, with a funnel icon on the left (TASK-31).
+            // One segmented bar for the period filters (TASK-31). The funnel icon is the bar's first,
+            // narrow, non-clickable segment: same outline and height, card-gray background.
+            val filters = StatsFilter.entries
+            val segments = filters.size + 1
+            val iconShape = SegmentedButtonDefaults.itemShape(index = 0, count = segments)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    FilterIcon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(end = 8.dp),
-                )
-                val filters = StatsFilter.entries
-                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                Box(
+                    Modifier.width(48.dp).height(ButtonDefaults.MinHeight)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, iconShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, iconShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        FilterIcon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                // -1dp: the shared edge is drawn once, as between the other segments.
+                SingleChoiceSegmentedButtonRow(Modifier.weight(1f).offset(x = (-1).dp)) {
                     filters.forEachIndexed { i, f ->
                         SegmentedButton(
                             selected = ui.filter == f,
                             onClick = { vm.setFilter(f) },
-                            shape = SegmentedButtonDefaults.itemShape(index = i, count = filters.size),
+                            shape = SegmentedButtonDefaults.itemShape(index = i + 1, count = segments),
                             colors = SegmentedButtonDefaults.colors(
                                 activeContainerColor = MaterialTheme.colorScheme.primary,
                                 activeContentColor = MaterialTheme.colorScheme.onPrimary,
