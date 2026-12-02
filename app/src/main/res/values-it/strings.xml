@@ -68,6 +68,11 @@
     <string name="dashboard_ends_at">termina alle %1$s</string>
     <string name="dashboard_focus_today">Focus n° %1$d oggi</string>
     <string name="dashboard_next_start">Prossimo avvio: %1$s</string>
+    <string name="dashboard_today">Oggi</string>
+    <string name="dashboard_today_xp">XP</string>
+    <string name="dashboard_today_blocks">Blocchi</string>
+    <string name="dashboard_today_productivity">Produttività</string>
+    <string name="dashboard_today_none">–</string>
     <string name="dashboard_break_ideas">Idee per la pausa</string>
     <string name="dashboard_empty">Nessun focus registrato in questo periodo</string>
     <string name="dashboard_unassigned">Non assegnati (%1$d)</string>

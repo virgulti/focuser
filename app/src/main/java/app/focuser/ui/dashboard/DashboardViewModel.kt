@@ -11,12 +11,16 @@ import app.focuser.data.repo.FocusBlockRepository
 import app.focuser.data.settings.AppSettings
 import app.focuser.data.settings.SettingsRepository
 import app.focuser.domain.CycleController
+import app.focuser.domain.DailySummary
+import app.focuser.domain.SummaryBlock
+import app.focuser.domain.dailySummary
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -28,6 +32,7 @@ data class DashboardUiState(
     val stats: List<TaskStat> = emptyList(),
     val unassigned: Int = 0,
     val enabledSuggestions: List<BreakSuggestionEntity> = emptyList(),
+    val today: DailySummary = DailySummary(0, 0, null),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -46,16 +51,28 @@ class DashboardViewModel(
         combine(blocks.observeStats(from), blocks.observeUnassignedCount(from)) { s, u -> Pair(s, u) }
     }
 
+    // Bumped when the app returns to the foreground so the start of "today" is recomputed after midnight.
+    private val dayTick = MutableStateFlow(0)
+
+    private val today = dayTick.flatMapLatest {
+        blocks.observeBlocksBetween(filterFrom(StatsFilter.TODAY, clock.now(), zone()), Long.MAX_VALUE)
+            .map { list -> dailySummary(list.map { SummaryBlock(it.xp, it.weight) }) }
+    }
+
     val state: StateFlow<DashboardUiState> = combine(
-        controller.state, settingsRepository.settings, filter, period, suggestions.observeEnabled(),
-    ) { cycle, settings, f, (stats, unassigned), ideas ->
-        DashboardUiState(cycle, settings, f, stats, unassigned, ideas)
+        combine(controller.state, settingsRepository.settings, filter, period) { cycle, settings, f, p ->
+            DashboardUiState(cycle, settings, f, p.first, p.second)
+        },
+        suggestions.observeEnabled(), today,
+    ) { base, ideas, summary ->
+        base.copy(enabledSuggestions = ideas, today = summary)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 
     init {
         viewModelScope.launch { controller.loadState() }
     }
 
+    fun refreshDay() { dayTick.value++ }
     fun setFilter(f: StatsFilter) { filter.value = f }
     fun start() { viewModelScope.launch { controller.start() } }
     fun pause() { viewModelScope.launch { controller.pause() } }

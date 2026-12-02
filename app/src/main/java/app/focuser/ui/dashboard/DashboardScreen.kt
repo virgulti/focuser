@@ -34,6 +34,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -59,6 +61,7 @@ import app.focuser.core.formatHhMm
 import app.focuser.core.formatMmSs
 import app.focuser.data.cycle.CycleState
 import app.focuser.data.cycle.Phase
+import app.focuser.domain.DailySummary
 import app.focuser.domain.pickSuggestions
 import app.focuser.ui.containerViewModel
 import app.focuser.ui.rememberAppContainer
@@ -94,6 +97,7 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
         DashboardViewModel(it.cycleController, it.settingsRepository, it.focusBlockRepository, it.clock, it.suggestionRepository)
     }
     val ui by vm.state.collectAsState()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshDay() }
     val clock = container.clock
 
     // Re-evaluated every second, only while a phase is running and not paused.
@@ -133,6 +137,7 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                 onReset = { confirm = Confirm.RESET }, onStop = { confirm = Confirm.STOP },
             )
         }
+        item { TodaySummaryCard(ui.today, locale) }
         if (ui.cycle.phase == Phase.BREAK || ui.cycle.phase == Phase.LONG_BREAK) {
             item {
                 val picks = remember(ui.enabledSuggestions, ui.cycle.phaseStartedAt) {
@@ -315,6 +320,32 @@ private fun CommandRow(
         if (commands.stop) OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.action_stop))
         }
+    }
+}
+
+@Composable
+private fun TodaySummaryCard(summary: DailySummary, locale: Locale) {
+    val productivity = summary.productivity?.let { String.format(locale, "%.1f", it) }
+        ?: stringResource(R.string.dashboard_today_none)
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.dashboard_today), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                SummaryValue(stringResource(R.string.dashboard_today_xp), summary.xp.toString(), Modifier.weight(1f))
+                SummaryValue(
+                    stringResource(R.string.dashboard_today_blocks), summary.assignedBlocks.toString(), Modifier.weight(1f),
+                )
+                SummaryValue(stringResource(R.string.dashboard_today_productivity), productivity, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryValue(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
     }
 }
 
