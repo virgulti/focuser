@@ -101,6 +101,10 @@
         <item quantity="other">%1$d blocchi in totale</item>
     </plurals>
     <string name="tasks_archived_tag">archiviato</string>
+    <string name="tasks_weight_value">Peso %1$d</string>
+    <string name="tasks_menu_weight">Peso</string>
+    <string name="tasks_weight_title">Peso: %1$s</string>
+    <string name="tasks_weight_hint">0 = nessun XP, 10 = XP pieni (1 XP al minuto). Cambiarlo aggiorna anche gli XP passati.</string>
     <string name="tasks_menu_rename">Rinomina</string>
     <string name="tasks_menu_archive">Archivia</string>
     <string name="tasks_menu_restore">Ripristina</string>

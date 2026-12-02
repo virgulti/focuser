@@ -5,6 +5,7 @@ import androidx.room.withTransaction
 import app.focuser.core.Clock
 import app.focuser.data.db.FocuserDatabase
 import app.focuser.data.settings.SettingsRepository
+import app.focuser.domain.weightedXp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.InputStream
@@ -31,9 +32,12 @@ class BackupManager(
     }
 
     suspend fun exportCsv(out: OutputStream, dialect: CsvDialect) = withContext(Dispatchers.IO) {
-        val names = db.taskDao().getAll().associate { it.id to it.name }
-        val blocks = db.focusBlockDao().getAll()
-            .map { CsvBlock(it.startedAt, it.endedAt, it.xp, it.taskId?.let(names::get)) }
+        val tasks = db.taskDao().getAll().associateBy { it.id }
+        // Effective XP for assigned blocks, base ("pending") XP for unassigned ones.
+        val blocks = db.focusBlockDao().getAll().map { b ->
+            val task = b.taskId?.let(tasks::get)
+            CsvBlock(b.startedAt, b.endedAt, task?.let { weightedXp(b.xp, it.weight) } ?: b.xp, task?.name)
+        }
         out.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()))
         out.write(buildCsv(blocks, dialect, zone()).toByteArray(Charsets.UTF_8))
         out.flush()

@@ -23,6 +23,9 @@ interface TaskDao {
     @Query("UPDATE tasks SET name = :name WHERE id = :id")
     suspend fun rename(id: Long, name: String)
 
+    @Query("UPDATE tasks SET weight = :weight WHERE id = :id")
+    suspend fun setWeight(id: Long, weight: Int)
+
     @Query("UPDATE tasks SET archived = :archived WHERE id = :id")
     suspend fun setArchived(id: Long, archived: Boolean)
 
@@ -51,7 +54,8 @@ interface TaskDao {
     @Query(
         """
         SELECT t.id AS id, t.name AS name, t.archived AS archived, t.createdAt AS createdAt,
-               COALESCE(SUM(b.xp), 0) AS xp, COUNT(b.id) AS blocks
+               COALESCE(SUM((b.xp * t.weight + 5) / 10), 0) AS xp, COUNT(b.id) AS blocks,
+               t.weight AS weight
         FROM tasks t LEFT JOIN focus_blocks b ON b.taskId = t.id
         WHERE :includeArchived = 1 OR t.archived = 0
         GROUP BY t.id ORDER BY t.name COLLATE NOCASE ASC
@@ -83,7 +87,8 @@ interface FocusBlockDao {
     @Query(
         """
         SELECT t.id AS taskId, t.name AS name, COUNT(b.id) AS blocks,
-               SUM(b.endedAt - b.startedAt) AS totalMillis, SUM(b.xp) AS xp
+               SUM(b.endedAt - b.startedAt) AS totalMillis,
+               SUM((b.xp * t.weight + 5) / 10) AS xp, t.weight AS weight
         FROM focus_blocks b JOIN tasks t ON t.id = b.taskId
         WHERE b.startedAt >= :fromMillis
         GROUP BY t.id ORDER BY blocks DESC, name COLLATE NOCASE ASC
@@ -97,7 +102,7 @@ interface FocusBlockDao {
     @Query(
         """
         SELECT b.id AS id, b.startedAt AS startedAt, b.endedAt AS endedAt, b.taskId AS taskId,
-               t.name AS taskName, b.xp AS xp
+               t.name AS taskName, b.xp AS xp, t.weight AS weight
         FROM focus_blocks b LEFT JOIN tasks t ON t.id = b.taskId
         WHERE b.startedAt >= :fromMillis AND b.startedAt < :toMillis
         ORDER BY b.startedAt DESC

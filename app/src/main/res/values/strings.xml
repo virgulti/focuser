@@ -101,6 +101,10 @@
         <item quantity="other">%1$d blocks of all time</item>
     </plurals>
     <string name="tasks_archived_tag">archived</string>
+    <string name="tasks_weight_value">Weight %1$d</string>
+    <string name="tasks_menu_weight">Weight</string>
+    <string name="tasks_weight_title">Weight: %1$s</string>
+    <string name="tasks_weight_hint">0 = no XP, 10 = full XP (1 XP per minute). Changing it also updates past XP.</string>
     <string name="tasks_menu_rename">Rename</string>
     <string name="tasks_menu_archive">Archive</string>
     <string name="tasks_menu_restore">Restore</string>

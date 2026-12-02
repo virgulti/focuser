@@ -50,8 +50,30 @@ class BackupFormatTest {
 
     @Test fun jsonContainsVersionAndIsoExportedAt() {
         val text = BackupJson.encode(backup())
-        assertTrue(text.contains("\"version\": 1"))
+        assertTrue(text.contains("\"version\": 2"))
         assertTrue(text.contains("2023-11-14T23:13:20+01:00"))
+    }
+
+    @Test fun weightsRoundTripInV2() {
+        val weighted = listOf(TaskEntity(3, "A", false, 1, weight = 0), TaskEntity(4, "B", false, 2, weight = 7))
+        val b = buildBackup(settings, weighted, emptyList(), suggestions, 0, rome)
+        assertEquals(weighted, BackupJson.decode(BackupJson.encode(b)).toRestored().tasks)
+    }
+
+    @Test fun v1BackupWithoutWeightImportsWithWeight10() {
+        val v1 = BackupJson.encode(backup()).replace("\"version\": 2", "\"version\": 1")
+            .replace(Regex(",\\s*\"weight\": \\d+"), "")
+        assertTrue(!v1.contains("weight"))
+        val restored = BackupJson.decode(v1).toRestored()
+        assertEquals(listOf(10, 10), restored.tasks.map { it.weight })
+        assertEquals(blocks, restored.blocks)
+    }
+
+    @Test fun weightOutOfRangeIsRejected() {
+        listOf(-1, 11).forEach { w ->
+            val bad = backup().let { it.copy(tasks = it.tasks.map { t -> t.copy(weight = w) }) }
+            assertThrows(BackupException::class.java) { bad.toRestored() }
+        }
     }
 
     @Test fun bomIsTolerated() {
@@ -65,7 +87,7 @@ class BackupFormatTest {
     }
 
     @Test fun unknownVersionIsRejected() {
-        val text = BackupJson.encode(backup()).replace("\"version\": 1", "\"version\": 2")
+        val text = BackupJson.encode(backup()).replace("\"version\": 2", "\"version\": 3")
         assertThrows(BackupException::class.java) { BackupJson.decode(text) }
     }
 

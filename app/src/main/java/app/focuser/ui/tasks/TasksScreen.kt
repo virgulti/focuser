@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -44,9 +45,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import app.focuser.R
 import app.focuser.data.db.TaskWithXp
+import app.focuser.domain.MAX_WEIGHT
+import app.focuser.domain.MIN_WEIGHT
 import app.focuser.ui.components.taskNameErrorText
 import app.focuser.ui.containerViewModel
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Tasks screen (doc-1 §5.3): list with always-count and XP, create/rename/archive. */
 @Composable
@@ -76,6 +80,7 @@ fun TasksScreen(modifier: Modifier = Modifier) {
                             task = task,
                             locale = locale,
                             onRename = { vm.openRename(task) },
+                            onWeight = { vm.openWeight(task) },
                             onArchive = { vm.setArchived(task, !task.archived) },
                         )
                     }
@@ -97,16 +102,21 @@ fun TasksScreen(modifier: Modifier = Modifier) {
                 Text(stringResource(if (d.renamingId == null) R.string.tasks_add else R.string.tasks_rename_title))
             },
             text = {
-                OutlinedTextField(
-                    value = d.name,
-                    onValueChange = vm::onNameChange,
-                    label = { Text(stringResource(R.string.task_picker_new_task)) },
-                    singleLine = true,
-                    isError = d.error != null,
-                    supportingText = d.error?.let { { Text(taskNameErrorText(it)) } },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { vm.confirm() }),
-                )
+                Column {
+                    OutlinedTextField(
+                        value = d.name,
+                        onValueChange = vm::onNameChange,
+                        label = { Text(stringResource(R.string.task_picker_new_task)) },
+                        singleLine = true,
+                        isError = d.error != null,
+                        supportingText = d.error?.let { { Text(taskNameErrorText(it)) } },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { vm.confirm() }),
+                    )
+                    if (d.renamingId == null) {
+                        WeightSlider(d.weight, vm::onWeightChange, Modifier.padding(top = 16.dp))
+                    }
+                }
             },
             confirmButton = {
                 TextButton(onClick = vm::confirm) {
@@ -118,10 +128,49 @@ fun TasksScreen(modifier: Modifier = Modifier) {
             },
         )
     }
+
+    state.weightDialog?.let { w ->
+        AlertDialog(
+            onDismissRequest = vm::dismissWeight,
+            title = { Text(stringResource(R.string.tasks_weight_title, w.taskName)) },
+            text = { WeightSlider(w.weight, vm::onDialogWeightChange) },
+            confirmButton = {
+                TextButton(onClick = vm::confirmWeight) { Text(stringResource(R.string.action_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = vm::dismissWeight) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+/** Weight 0..10 slider with the current value visible and an explanatory hint. */
+@Composable
+private fun WeightSlider(weight: Int, onChange: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(stringResource(R.string.tasks_weight_value, weight), style = MaterialTheme.typography.titleMedium)
+        Slider(
+            value = weight.toFloat(),
+            onValueChange = { onChange(it.roundToInt()) },
+            valueRange = MIN_WEIGHT.toFloat()..MAX_WEIGHT.toFloat(),
+            steps = MAX_WEIGHT - MIN_WEIGHT - 1,
+        )
+        Text(
+            stringResource(R.string.tasks_weight_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable
-private fun TaskRow(task: TaskWithXp, locale: Locale, onRename: () -> Unit, onArchive: () -> Unit) {
+private fun TaskRow(
+    task: TaskWithXp,
+    locale: Locale,
+    onRename: () -> Unit,
+    onWeight: () -> Unit,
+    onArchive: () -> Unit,
+) {
     var menu by remember { mutableStateOf(false) }
     val muted = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
     ListItem(
@@ -134,8 +183,9 @@ private fun TaskRow(task: TaskWithXp, locale: Locale, onRename: () -> Unit, onAr
         },
         supportingContent = {
             val count = pluralStringResource(R.plurals.tasks_blocks_always, task.blocks, task.blocks)
+            val base = "$count · ${stringResource(R.string.tasks_weight_value, task.weight)}"
             Text(
-                if (task.archived) "$count · ${stringResource(R.string.tasks_archived_tag)}" else count,
+                if (task.archived) "$base · ${stringResource(R.string.tasks_archived_tag)}" else base,
                 color = if (task.archived) muted else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
@@ -161,6 +211,10 @@ private fun TaskRow(task: TaskWithXp, locale: Locale, onRename: () -> Unit, onAr
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.tasks_menu_rename)) },
                             onClick = { menu = false; onRename() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.tasks_menu_weight)) },
+                            onClick = { menu = false; onWeight() },
                         )
                         DropdownMenuItem(
                             text = {

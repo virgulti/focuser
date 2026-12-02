@@ -85,7 +85,7 @@ fun HistoryScreen(onlyUnassigned: Boolean, modifier: Modifier = Modifier) {
                         },
                         trailingContent = {
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(stringResource(R.string.history_xp, b.xp))
+                                Text(stringResource(R.string.history_xp, b.effectiveXp))
                                 Text(durationText(b), style = MaterialTheme.typography.bodySmall)
                             }
                         },

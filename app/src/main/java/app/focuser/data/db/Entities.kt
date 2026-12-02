@@ -5,6 +5,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import app.focuser.domain.weightedXp
+import app.focuser.domain.DEFAULT_WEIGHT
 
 @Entity(tableName = "tasks", indices = [Index(value = ["name"], unique = true)])
 data class TaskEntity(
@@ -12,6 +14,8 @@ data class TaskEntity(
     @ColumnInfo(collate = ColumnInfo.NOCASE) val name: String,
     val archived: Boolean = false,
     val createdAt: Long,
+    /** XP multiplier 0..10 (10 = 100%); effective XP is derived, see domain/Xp.kt. */
+    @ColumnInfo(defaultValue = "10") val weight: Int = DEFAULT_WEIGHT,
 )
 
 @Entity(
@@ -46,6 +50,7 @@ data class TaskStat(
     val blocks: Int,
     val totalMillis: Long,
     val xp: Int,
+    val weight: Int,
 )
 
 data class TaskWithXp(
@@ -55,6 +60,7 @@ data class TaskWithXp(
     val createdAt: Long,
     val xp: Int,
     val blocks: Int,
+    val weight: Int,
 )
 
 data class FocusBlockWithTask(
@@ -63,5 +69,11 @@ data class FocusBlockWithTask(
     val endedAt: Long,
     val taskId: Long?,
     val taskName: String?,
+    /** Base XP (nominal minutes). */
     val xp: Int,
-)
+    /** Weight of the assigned task; null when the block is unassigned. */
+    val weight: Int? = null,
+) {
+    /** Weighted XP for assigned blocks, base XP ("pending") for unassigned ones. */
+    val effectiveXp: Int get() = weight?.let { weightedXp(xp, it) } ?: xp
+}

@@ -10,7 +10,10 @@ import app.focuser.data.db.TaskDao
 import app.focuser.data.db.TaskEntity
 import app.focuser.data.db.TaskStat
 import app.focuser.data.db.TaskWithXp
+import app.focuser.domain.DEFAULT_WEIGHT
 import app.focuser.domain.FocusBlockWriter
+import app.focuser.domain.MAX_WEIGHT
+import app.focuser.domain.MIN_WEIGHT
 import kotlinx.coroutines.flow.Flow
 
 class TaskRepository(private val dao: TaskDao, private val clock: Clock) {
@@ -22,10 +25,17 @@ class TaskRepository(private val dao: TaskDao, private val clock: Clock) {
     fun observeActiveWithXp(includeArchived: Boolean): Flow<List<TaskWithXp>> =
         dao.observeWithXp(includeArchived)
 
-    suspend fun create(name: String): Result<Long> =
+    suspend fun create(name: String, weight: Int = DEFAULT_WEIGHT): Result<Long> =
         TaskNameValidator.validate(name, dao.allNames()).mapCatching { valid ->
-            dao.insert(TaskEntity(name = valid, createdAt = clock.now()))
+            require(weight in MIN_WEIGHT..MAX_WEIGHT) { "Weight out of range: $weight" }
+            dao.insert(TaskEntity(name = valid, createdAt = clock.now(), weight = weight))
         }
+
+    /** Changes the XP weight (0..10); past XP follow automatically because they are derived. */
+    suspend fun setWeight(id: Long, weight: Int) {
+        require(weight in MIN_WEIGHT..MAX_WEIGHT) { "Weight out of range: $weight" }
+        dao.setWeight(id, weight)
+    }
 
     suspend fun rename(id: Long, name: String): Result<Unit> =
         TaskNameValidator.validate(name, dao.allNamesExcept(id)).mapCatching { valid ->
