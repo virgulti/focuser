@@ -2,6 +2,10 @@ package app.focuser.ui.dashboard
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import app.focuser.ui.components.verticalScrollbar
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -13,13 +17,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -123,12 +125,10 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
     val zone = remember { ZoneId.systemDefault() }
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
 
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
+    // Top part (phase, commands, summary, break ideas, filters) stays fixed; only the ranking scrolls,
+    // with a scrollbar in the right margin as visual feedback.
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PhaseCard(
                 cycle = ui.cycle,
                 now = now,
@@ -138,24 +138,18 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                 silent = ui.settings.silentMode,
                 onToggleSilent = vm::toggleSilent,
             )
-        }
-        item {
             CommandRow(
                 commands = commandsFor(ui.cycle),
                 onStart = vm::start, onPause = vm::pause, onResume = vm::resume,
                 onReset = { confirm = Confirm.RESET }, onStop = { confirm = Confirm.STOP },
             )
-        }
-        item { TodaySummaryCard(ui.today, locale) }
-        if (ui.cycle.phase == Phase.BREAK || ui.cycle.phase == Phase.LONG_BREAK) {
-            item {
+            TodaySummaryCard(ui.today, locale)
+            if (ui.cycle.phase == Phase.BREAK || ui.cycle.phase == Phase.LONG_BREAK) {
                 val picks = remember(ui.enabledSuggestions, ui.cycle.phaseStartedAt) {
                     pickSuggestions(ui.enabledSuggestions, ui.cycle.phaseStartedAt)
                 }
                 BreakIdeasCard(picks.map { it.text })
             }
-        }
-        item {
             // One segmented bar for the period filters (TASK-31). The funnel icon is the bar's first,
             // narrow, non-clickable segment: same height, primary background, white icon.
             val filters = StatsFilter.entries
@@ -194,8 +188,13 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                 }
             }
         }
-        if (ui.stats.isEmpty() && ui.unassigned == 0) {
-            item {
+        Spacer(Modifier.height(12.dp))
+        // Ranking: gap between rows is exactly divider + 6dp above and below.
+        val scroll = rememberScrollState()
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScrollbar(scroll).verticalScroll(scroll),
+        ) {
+            if (ui.stats.isEmpty() && ui.unassigned == 0) {
                 Text(
                     stringResource(R.string.dashboard_empty),
                     style = MaterialTheme.typography.bodyMedium,
@@ -203,27 +202,19 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                     textAlign = TextAlign.Center,
                 )
             }
-        }
-        // Ranking in a single item, so the gap between rows is exactly divider + 6dp above and below
-        // (the LazyColumn's 12dp spacing would otherwise add up). The list is short: no laziness needed.
-        if (ui.stats.isNotEmpty() || ui.unassigned > 0) {
-            item {
-                Column(Modifier.fillMaxWidth()) {
-                    ui.stats.forEachIndexed { i, stat ->
-                        if (i > 0) RankingDivider()
-                        TaskRankingRow(stat)
-                    }
-                    if (ui.unassigned > 0) {
-                        if (ui.stats.isNotEmpty()) RankingDivider()
-                        // Unassigned blocks: gray tiles (20% black), tap opens History to assign them.
-                        RankingRow(
-                            title = stringResource(R.string.dashboard_unassigned, ui.unassigned),
-                            blocks = ui.unassigned,
-                            tileColor = UnassignedGray,
-                            modifier = Modifier.clickable(onClick = onOpenHistory),
-                        )
-                    }
-                }
+            ui.stats.forEachIndexed { i, stat ->
+                if (i > 0) RankingDivider()
+                TaskRankingRow(stat)
+            }
+            if (ui.unassigned > 0) {
+                if (ui.stats.isNotEmpty()) RankingDivider()
+                // Unassigned blocks: gray tiles (20% black), tap opens History to assign them.
+                RankingRow(
+                    title = stringResource(R.string.dashboard_unassigned, ui.unassigned),
+                    blocks = ui.unassigned,
+                    tileColor = UnassignedGray,
+                    modifier = Modifier.clickable(onClick = onOpenHistory),
+                )
             }
         }
     }
