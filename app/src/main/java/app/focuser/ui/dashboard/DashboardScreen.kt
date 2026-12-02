@@ -27,7 +27,9 @@ import app.focuser.ui.components.FilterIcon
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import app.focuser.data.db.TaskStat
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -185,37 +187,25 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
                 )
             }
         }
-        items(ui.stats, key = { it.taskId }) { stat ->
-            val tileColor = weightColor(stat.weight, MaterialTheme.colorScheme.primary)
-            val tilesDesc = pluralStringResource(R.plurals.dashboard_blocks_tiles, stat.blocks, stat.blocks)
-            // Compact row (no ListItem padding, no divider): the LazyColumn's 12dp spacing separates rows.
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    stringResource(R.string.dashboard_task_header, stat.name, stat.blocks, stat.xp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                FlowRow(
-                    modifier = Modifier.semantics { contentDescription = tilesDesc },
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    repeat(stat.blocks) {
-                        Box(Modifier.size(14.dp).background(tileColor, RoundedCornerShape(4.dp)))
+        // Ranking in a single item, so the gap between rows is exactly divider + 6dp above and below
+        // (the LazyColumn's 12dp spacing would otherwise add up). The list is short: no laziness needed.
+        if (ui.stats.isNotEmpty() || ui.unassigned > 0) {
+            item {
+                Column(Modifier.fillMaxWidth()) {
+                    ui.stats.forEachIndexed { i, stat ->
+                        if (i > 0) RankingDivider()
+                        TaskRankingRow(stat)
+                    }
+                    if (ui.unassigned > 0) {
+                        if (ui.stats.isNotEmpty()) RankingDivider()
+                        Text(
+                            stringResource(R.string.dashboard_unassigned, ui.unassigned),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenHistory)
+                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                        )
                     }
                 }
-            }
-        }
-        if (ui.unassigned > 0) {
-            item {
-                Text(
-                    stringResource(R.string.dashboard_unassigned, ui.unassigned),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenHistory)
-                        .padding(horizontal = 4.dp, vertical = 8.dp),
-                )
             }
         }
     }
@@ -356,6 +346,37 @@ private fun TodaySummaryCard(summary: DailySummary, locale: Locale) {
             stringResource(R.string.dashboard_today_blocks), summary.assignedBlocks.toString(), Modifier.weight(1f),
         )
         SummaryValue(stringResource(R.string.dashboard_today_productivity), productivity, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun RankingDivider() {
+    HorizontalDivider(Modifier.padding(vertical = 6.dp))
+}
+
+/** Ranking row: "Name (n) · m XP" and one tile per block in the task's weight color (TASK-29). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TaskRankingRow(stat: TaskStat) {
+    val tileColor = weightColor(stat.weight, MaterialTheme.colorScheme.primary)
+    val tilesDesc = pluralStringResource(R.plurals.dashboard_blocks_tiles, stat.blocks, stat.blocks)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            stringResource(R.string.dashboard_task_header, stat.name, stat.blocks, stat.xp),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        FlowRow(
+            modifier = Modifier.semantics { contentDescription = tilesDesc },
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            repeat(stat.blocks) {
+                Box(Modifier.size(14.dp).background(tileColor, RoundedCornerShape(4.dp)))
+            }
+        }
     }
 }
 
