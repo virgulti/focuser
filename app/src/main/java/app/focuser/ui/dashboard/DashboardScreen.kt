@@ -27,10 +27,8 @@ import app.focuser.ui.components.FilterIcon
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -190,29 +188,33 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
         items(ui.stats, key = { it.taskId }) { stat ->
             val tileColor = weightColor(stat.weight, MaterialTheme.colorScheme.primary)
             val tilesDesc = pluralStringResource(R.plurals.dashboard_blocks_tiles, stat.blocks, stat.blocks)
-            ListItem(
-                headlineContent = {
-                    Text(stringResource(R.string.dashboard_task_header, stat.name, stat.blocks, stat.xp))
-                },
-                supportingContent = {
-                    FlowRow(
-                        modifier = Modifier.semantics { contentDescription = tilesDesc },
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        repeat(stat.blocks) {
-                            Box(Modifier.size(14.dp).background(tileColor, RoundedCornerShape(4.dp)))
-                        }
+            // Compact row (no ListItem padding, no divider): the LazyColumn's 12dp spacing separates rows.
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    stringResource(R.string.dashboard_task_header, stat.name, stat.blocks, stat.xp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                FlowRow(
+                    modifier = Modifier.semantics { contentDescription = tilesDesc },
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    repeat(stat.blocks) {
+                        Box(Modifier.size(14.dp).background(tileColor, RoundedCornerShape(4.dp)))
                     }
-                },
-            )
-            HorizontalDivider()
+                }
+            }
         }
         if (ui.unassigned > 0) {
             item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.dashboard_unassigned, ui.unassigned)) },
-                    modifier = Modifier.clickable(onClick = onOpenHistory),
+                Text(
+                    stringResource(R.string.dashboard_unassigned, ui.unassigned),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenHistory)
+                        .padding(horizontal = 4.dp, vertical = 8.dp),
                 )
             }
         }
