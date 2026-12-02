@@ -250,10 +250,11 @@ private fun TaskRow(
 @Composable
 private fun WeightBadge(weight: Int, dimmed: Boolean) {
     val bg = weightColor(weight, MaterialTheme.colorScheme.primary)
-    val fg = if (bg.luminance() > 0.5f) Color.Black else Color.White
+    // 0.3: white on full blue/red (lum ~0.2), black on pastel mixes and orange (lum 0.45+).
+    val fg = if (bg.luminance() > 0.3f) Color.Black else Color.White
     val desc = stringResource(R.string.tasks_weight_value, weight)
     Surface(
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(percent = 50),
         color = bg,
         modifier = Modifier.alpha(if (dimmed) 0.5f else 1f).semantics { contentDescription = desc },
     ) {
@@ -263,7 +264,7 @@ private fun WeightBadge(weight: Int, dimmed: Boolean) {
             fontWeight = FontWeight.Bold,
             color = fg,
             textAlign = TextAlign.Center,
-            modifier = Modifier.defaultMinSize(minWidth = 22.dp).padding(horizontal = 4.dp, vertical = 2.dp),
+            modifier = Modifier.defaultMinSize(minWidth = 24.dp).padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }
