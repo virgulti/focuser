@@ -184,16 +184,14 @@ private fun TaskRow(
     var menu by remember { mutableStateOf(false) }
     val muted = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
     ListItem(
+        // Fixed-width badge on the left: names and subtitles line up in one column.
+        leadingContent = { WeightBadge(task.weight, dimmed = task.archived) },
         headlineContent = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    task.name,
-                    color = if (task.archived) muted else MaterialTheme.colorScheme.onSurface,
-                    textDecoration = if (task.archived) TextDecoration.LineThrough else null,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                WeightBadge(task.weight, dimmed = task.archived)
-            }
+            Text(
+                task.name,
+                color = if (task.archived) muted else MaterialTheme.colorScheme.onSurface,
+                textDecoration = if (task.archived) TextDecoration.LineThrough else null,
+            )
         },
         supportingContent = {
             val base = pluralStringResource(R.plurals.tasks_blocks_always, task.blocks, task.blocks)
