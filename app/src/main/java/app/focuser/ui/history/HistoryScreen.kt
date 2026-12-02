@@ -12,9 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import app.focuser.ui.components.FocuserFilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -80,7 +81,9 @@ fun HistoryScreen(onlyUnassigned: Boolean, modifier: Modifier = Modifier) {
                         )
                     }
                 }
-                items(group.blocks, key = { it.id }) { b ->
+                itemsIndexed(group.blocks, key = { _, b -> b.id }) { i, b ->
+                    // Divider between blocks of the same day, like the Dashboard ranking (inset to the text).
+                    if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 8.dp))
                     // One line: task, time range, duration, XP on the right; 48dp min height (touch target).
                     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
                     Row(
