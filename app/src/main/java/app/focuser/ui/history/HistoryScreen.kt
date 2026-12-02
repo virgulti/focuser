@@ -5,6 +5,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,10 +81,10 @@ fun HistoryScreen(onlyUnassigned: Boolean, modifier: Modifier = Modifier) {
                     }
                 }
                 items(group.blocks, key = { it.id }) { b ->
-                    // One line: task, time range, duration, XP on the right; half the ListItem padding.
+                    // One line: task, time range, duration, XP on the right; 48dp min height (touch target).
                     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
                     Row(
-                        Modifier.fillMaxWidth()
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .combinedClickable(onClick = { picking = b }, onLongClick = { deleting = b })
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
