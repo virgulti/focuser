@@ -68,7 +68,6 @@
     <string name="dashboard_ends_at">ends at %1$s</string>
     <string name="dashboard_focus_today">Focus no. %1$d today</string>
     <string name="dashboard_next_start">Next start: %1$s</string>
-    <string name="dashboard_today">Today</string>
     <string name="dashboard_today_xp">XP</string>
     <string name="dashboard_today_blocks">Blocks</string>
     <string name="dashboard_today_productivity">Productivity</string>

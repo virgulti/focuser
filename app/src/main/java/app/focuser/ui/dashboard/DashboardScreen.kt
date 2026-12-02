@@ -327,25 +327,26 @@ private fun CommandRow(
 private fun TodaySummaryCard(summary: DailySummary, locale: Locale) {
     val productivity = summary.productivity?.let { String.format(locale, "%.1f", it) }
         ?: stringResource(R.string.dashboard_today_none)
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.dashboard_today), style = MaterialTheme.typography.titleMedium)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                SummaryValue(stringResource(R.string.dashboard_today_xp), summary.xp.toString(), Modifier.weight(1f))
-                SummaryValue(
-                    stringResource(R.string.dashboard_today_blocks), summary.assignedBlocks.toString(), Modifier.weight(1f),
-                )
-                SummaryValue(stringResource(R.string.dashboard_today_productivity), productivity, Modifier.weight(1f))
-            }
-        }
+    // Three separate side-by-side cards, one per value (no title).
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SummaryValue(stringResource(R.string.dashboard_today_xp), summary.xp.toString(), Modifier.weight(1f))
+        SummaryValue(
+            stringResource(R.string.dashboard_today_blocks), summary.assignedBlocks.toString(), Modifier.weight(1f),
+        )
+        SummaryValue(stringResource(R.string.dashboard_today_productivity), productivity, Modifier.weight(1f))
     }
 }
 
 @Composable
 private fun SummaryValue(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+    Card(modifier) {
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+        }
     }
 }
 
