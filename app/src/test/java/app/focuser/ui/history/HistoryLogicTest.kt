@@ -48,4 +48,24 @@ class HistoryLogicTest {
         assertEquals(25, durationMinutes(block(1, 0)))
         assertEquals(0, durationMinutes(block(1, 0, len = 20_000)))
     }
+
+    private fun weighted(id: Long, start: Long, weight: Int) =
+        FocusBlockWithTask(id, start, start + 25 * 60_000L, 5, "T", 25, weight)
+
+    @Test fun dayTotalSumsAssignedWeightedXpOnly() {
+        val b = listOf(
+            weighted(1, 0, 10), weighted(2, 0, 20), weighted(3, 0, 5), block(4, 0),
+        )
+        assertEquals(25 + 50 + 13, dayTotalXp(b))
+    }
+
+    @Test fun dayTotalOfEmptyIsZero() = assertEquals(0, dayTotalXp(emptyList()))
+
+    @Test fun groupTotalCoversAllBlocksEvenWhenFiltered() {
+        val b = listOf(weighted(1, at(2026, 11, 30, 9), 20), block(2, at(2026, 11, 30, 10)))
+        assertEquals(50, groupByDay(b, zone, false).single().totalXp)
+        val filtered = groupByDay(b, zone, true).single()
+        assertEquals(listOf(2L), filtered.blocks.map { it.id })
+        assertEquals(50, filtered.totalXp)
+    }
 }

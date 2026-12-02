@@ -74,11 +74,24 @@ fun HistoryScreen(onlyUnassigned: Boolean, modifier: Modifier = Modifier) {
             ui.groups.forEach { group ->
                 stickyHeader(key = "h${group.date}") {
                     Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceVariant) {
-                        Text(
-                            formatDayHeader(group.date, locale),
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                formatDayHeader(group.date, locale),
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            // Hidden with the "Only unassigned" filter: it would always read 0.
+                            if (!ui.onlyUnassigned) {
+                                Text(
+                                    stringResource(R.string.history_day_xp, group.totalXp),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
                     }
                 }
                 itemsIndexed(group.blocks, key = { _, b -> b.id }) { i, b ->

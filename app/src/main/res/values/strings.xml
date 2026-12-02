@@ -117,6 +117,7 @@
     <string name="history_only_unassigned">Only unassigned</string>
     <string name="history_empty">No focus blocks in this period</string>
     <string name="history_unassigned">Unassigned</string>
+    <string name="history_day_xp">%1$d XP</string>
     <string name="history_xp">+%1$d XP</string>
     <string name="history_duration_min">%1$d min</string>
     <string name="history_duration_sec">%1$d s</string>

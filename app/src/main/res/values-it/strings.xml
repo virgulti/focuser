@@ -117,6 +117,7 @@
     <string name="history_only_unassigned">Solo non assegnati</string>
     <string name="history_empty">Nessun blocco focus in questo periodo</string>
     <string name="history_unassigned">Non assegnato</string>
+    <string name="history_day_xp">%1$d XP</string>
     <string name="history_xp">+%1$d XP</string>
     <string name="history_duration_min">%1$d min</string>
     <string name="history_duration_sec">%1$d s</string>
