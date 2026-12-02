@@ -1,10 +1,13 @@
 package app.focuser.ui.dashboard
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +48,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -58,6 +63,7 @@ import app.focuser.domain.pickSuggestions
 import app.focuser.ui.containerViewModel
 import app.focuser.ui.rememberAppContainer
 import app.focuser.ui.theme.PhaseColors
+import app.focuser.ui.theme.weightColor
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
@@ -80,6 +86,7 @@ private fun phaseNameRes(phase: Phase): Int = when (phase) {
 
 private enum class Confirm { RESET, STOP }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DashboardScreen(onOpenHistory: () -> Unit) {
     val container = rememberAppContainer()
@@ -156,10 +163,22 @@ fun DashboardScreen(onOpenHistory: () -> Unit) {
             }
         }
         items(ui.stats, key = { it.taskId }) { stat ->
+            val tileColor = weightColor(stat.weight, MaterialTheme.colorScheme.primary)
+            val tilesDesc = pluralStringResource(R.plurals.dashboard_blocks_tiles, stat.blocks, stat.blocks)
             ListItem(
-                headlineContent = { Text(stat.name) },
+                headlineContent = {
+                    Text(stringResource(R.string.dashboard_task_header, stat.name, stat.blocks, stat.xp))
+                },
                 supportingContent = {
-                    Text(pluralStringResource(R.plurals.dashboard_blocks_xp, stat.blocks, stat.blocks, stat.xp))
+                    FlowRow(
+                        modifier = Modifier.semantics { contentDescription = tilesDesc },
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        repeat(stat.blocks) {
+                            Box(Modifier.size(14.dp).background(tileColor, RoundedCornerShape(4.dp)))
+                        }
+                    }
                 },
             )
             HorizontalDivider()
