@@ -2,7 +2,10 @@ package app.focuser.ui.history
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import app.focuser.ui.components.FocuserFilterChip
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -28,6 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.focuser.R
 import app.focuser.core.formatHhMm
@@ -54,7 +59,7 @@ fun HistoryScreen(onlyUnassigned: Boolean, modifier: Modifier = Modifier) {
             selected = ui.onlyUnassigned,
             onClick = { vm.setOnlyUnassigned(!ui.onlyUnassigned) },
             label = { Text(stringResource(R.string.history_only_unassigned)) },
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
         LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
             if (ui.groups.isEmpty()) {
@@ -70,30 +75,46 @@ fun HistoryScreen(onlyUnassigned: Boolean, modifier: Modifier = Modifier) {
                         Text(
                             formatDayHeader(group.date, locale),
                             style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         )
                     }
                 }
                 items(group.blocks, key = { it.id }) { b ->
-                    ListItem(
-                        headlineContent = {
-                            Text("${formatHhMm(b.startedAt, zone)}–${formatHhMm(b.endedAt, zone)}")
-                        },
-                        supportingContent = {
-                            if (b.taskName != null) Text(b.taskName)
-                            else Text(stringResource(R.string.history_unassigned), fontStyle = FontStyle.Italic)
-                        },
-                        trailingContent = {
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(stringResource(R.string.history_xp, b.effectiveXp))
-                                Text(durationText(b), style = MaterialTheme.typography.bodySmall)
-                            }
-                        },
-                        modifier = Modifier.combinedClickable(
-                            onClick = { picking = b },
-                            onLongClick = { deleting = b },
-                        ),
-                    )
+                    // One line: task, time range, duration, XP on the right; half the ListItem padding.
+                    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .combinedClickable(onClick = { picking = b }, onLongClick = { deleting = b })
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (b.taskName != null) {
+                            Text(
+                                b.taskName, style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            Text(
+                                stringResource(R.string.history_unassigned), style = MaterialTheme.typography.bodyLarge,
+                                fontStyle = FontStyle.Italic, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        Text(
+                            "${formatHhMm(b.startedAt, zone)}–${formatHhMm(b.endedAt, zone)}",
+                            style = MaterialTheme.typography.bodyMedium, color = secondary,
+                        )
+                        Text(
+                            durationText(b), style = MaterialTheme.typography.bodyMedium, color = secondary,
+                            textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 44.dp),
+                        )
+                        Text(
+                            stringResource(R.string.history_xp, b.effectiveXp),
+                            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 56.dp),
+                        )
+                    }
                 }
             }
             item {
